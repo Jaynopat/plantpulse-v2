@@ -1,0 +1,29 @@
+# PlantPulse v2 settings chosen by Jane (CLAUDE.md section 4). Phase 1.
+# These are CHOSEN values. Values LEARNED from data (thresholds, quality limits,
+# drift reference) are written by training into models/<version>/metadata.json.
+# No secrets here: secrets live in .env and config/nodered.env.
+data: {dir: data, train_end: "2015-09-01", val_end: "2015-11-01", embargo_hours: 24}
+features:
+  sensors: [volt, rotate, pressure, vibration]
+  windows_h: [3, 24, 168]          # event-time windows
+  v1_windows_h: [3, 24]            # for --feature-set v1 ablation
+  error_ids: [error1, error2, error3, error4, error5]
+  error_window_h: 24
+  components: [comp1, comp2, comp3, comp4]
+  machine_models: [model1, model2, model3, model4]
+  hours_since_cap: 8760
+  history_h: 168
+labels: {horizon_h: 24}
+training:
+  negative_sample_frac: 0.2        # TRAIN only
+  max_scale_pos_weight: 50
+  random_state: 42
+  monotone: true
+  lgbm: {n_estimators: 400, learning_rate: 0.05, num_leaves: 31, min_child_samples: 50,
+         subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8}
+thresholds: {cost_fn: 10, cost_fp: 1, critical_precision: 0.8}
+anomaly: {z_window_h: 24, z_anomaly: 3.0, z_rule_warning: 4.0}
+data_quality: {range_margin: 0.10, step_multiplier: 1.5, stuck_n: 6, max_gap_h: 2}
+alerting: {persistence_n: 3, close_n: 3, hysteresis_ratio: 0.7, suppress_after_maintenance_h: 6,
+           dismiss_suppress_h: 24, notify_min_severity: WARNING, update_min_risk_delta: 0.02}
+api: {rate_limit_per_s: 50, rate_limit_burst: 100, warm_start: true, recent_msg_ids: 500}

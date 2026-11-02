@@ -1,0 +1,71 @@
+# PlantPulse v2 Docker stack (Phase 1): HiveMQ CE, TimescaleDB, Grafana.
+# Run from the repo root:  docker compose up -d
+# - Every port is bound to 127.0.0.1, so nothing is reachable from the network.
+# - Secrets come from .env (git-ignored; create it with python scripts/gen_secrets.py).
+#   Each container receives only the variables it needs.
+# - Own project name, container names and volumes: v1 is never touched.
+#   v1 uses the same ports, so stop v1 before starting v2.
+name: plantpulse_v2
+
+services:
+  hivemq:
+    image: hivemq/hivemq-ce:2024.9
+    container_name: pp2-hivemq
+    ports:
+      - "127.0.0.1:1883:1883"     # plain MQTT for Phases 1-4; replaced by TLS 8883 in Phase 5
+    volumes:
+      - pp2_hivemq_data:/opt/hivemq/data
+    restart: unless-stopped
+
+  timescaledb:
+    image: timescale/timescaledb:2.17.2-pg16
+    container_name: pp2-tsdb
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-plantpulse}
+      POSTGRES_USER: ${POSTGRES_USER:-pp_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/gen_secrets.py first}
+      # Read once by db/init/002_roles.sh when the volume is first created.
+      PP_INGEST_PASSWORD: ${PP_INGEST_PASSWORD:?Run python scripts/gen_secrets.py first}
+      PP_API_PASSWORD: ${PP_API_PASSWORD:?Run python scripts/gen_secrets.py first}
+      PP_READONLY_PASSWORD: ${PP_READONLY_PASSWORD:?Run python scripts/gen_secrets.py first}
+      TIMESCALEDB_TELEMETRY: "off"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pp2_tsdata:/var/lib/postgresql/data
+      # Mounted file by file (numbered 100+) so the image's own init scripts
+      # (000_install_timescaledb.sh, 001_timescaledb_tune.sh) still run first.
+      - ./db/init/001_schema.sql:/docker-entrypoint-initdb.d/100_pp2_schema.sql:ro
+      - ./db/init/002_roles.sh:/docker-entrypoint-initdb.d/101_pp2_roles.sh:ro
+    healthcheck:
+      # -h 127.0.0.1: during first-time init Postgres listens only on a local socket,
+      # so this reports healthy only once init scripts have finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: pp2-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Run python scripts/gen_secrets.py first}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      # Used by datasource provisioning in Phase 6 (read-only DB role).
+      PP_READONLY_PASSWORD: ${PP_READONLY_PASSWORD:?Run python scripts/gen_secrets.py first}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - pp2_grafana_data:/var/lib/grafana
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pp2_hivemq_data:
+  pp2_tsdata:
+  pp2_grafana_data:

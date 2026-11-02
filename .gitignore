@@ -1,0 +1,27 @@
+# PlantPulse v2 git-ignore rules (Phase 1).
+# --- Secrets: NEVER commit these ---
+.env
+config/nodered.env
+*.pem
+*.key
+*.p12
+*.jks
+certs/
+broker/certs/
+
+# --- Data and trained models (large, reproducible from code) ---
+data/
+models/
+
+# --- Python / tooling ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+mlruns/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
