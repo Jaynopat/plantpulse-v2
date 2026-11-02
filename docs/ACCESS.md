@@ -27,7 +27,10 @@ Or open `.env` in VS Code and copy the text after the `=` on that line.
 | TimescaleDB (ingest) | 1 | same | `pp_ingest` | `PP_INGEST_PASSWORD` | Node-RED writes the stream with this |
 | TimescaleDB (API) | 1 | same | `pp_api` | `PP_API_PASSWORD` | Decision service (Phase 3) |
 | TimescaleDB (read-only) | 1 | same | `pp_readonly` | `PP_READONLY_PASSWORD` | Grafana + dashboard feeds; safe for browsing data |
-| **HiveMQ** (MQTT broker) | 1 | `127.0.0.1:1883` | none | none | No auth yet; TLS on 8883 + users from Phase 5 |
+| HiveMQ, plain (Phases 1-4 only) | 1 | `127.0.0.1:1883` | none | none | Closed from Phase 5 (only open if started without the secure file) |
+| **HiveMQ, secured** (MQTT over TLS) | 5 | `127.0.0.1:8883`, TLS 1.3/1.2, CA certificate `broker/certs/ca.crt` | `edge-gw` (publish only) | `PP_MQTT_EDGE_PASSWORD` | Typed into Node-RED broker node "HiveMQ v2 - edge identity" |
+| HiveMQ, secured (ingest) | 5 | same | `ingest` (subscribe only) | `PP_MQTT_INGEST_PASSWORD` | Typed into Node-RED broker node "HiveMQ v2 - ingest identity" |
+| HiveMQ keystore | 5 | `broker/certs/broker.p12` (used by HiveMQ only) | - | `PP_BROKER_KEYSTORE_PASSWORD` | Written into git-ignored `broker/conf/config.xml` by `gen_certs.py` |
 | **Decision service API** (docs page) | 3 | http://localhost:8000/docs | none | none (viewing the docs is open) | Interactive API documentation |
 | API: scoring + open alerts | 3 | `POST /score`, `GET /alerts/open` | header `X-API-Key` | `PP_API_KEY` | Node-RED uses this |
 | API: admin | 3 | `POST /admin/reset`, `POST /admin/reload-model` | header `X-Admin-Key` | `PP_ADMIN_KEY` | API key does NOT work here |
@@ -47,6 +50,16 @@ powershell -ExecutionPolicy Bypass -File scripts\start-nodered.ps1
 
 **Switch back to v1:** stop v2 Node-RED (Ctrl+C) and uvicorn, `docker compose stop` in `plantpulse_v2`,
 `docker compose start` in `C:\Users\User\plantpulse`, then run plain `node-red`.
+
+**Start the secured broker (Phase 5)** - from the `plantpulse_v2` folder:
+
+```powershell
+python scripts/gen_certs.py                                   # once (keeps the CA on re-runs)
+docker compose -f docker-compose.yml -f docker-compose.secure.yml up -d
+```
+
+Back to plain 1883 (Phases 1-4 behaviour): `docker compose up -d` (and `PP_MQTT_PORT=1883` + TLS off in Node-RED).
+`broker/certs/ca.key` is the private CA key: never share it; `ca.crt` is public (clients need it).
 
 **Start the API** (keep this terminal open while Node-RED runs):
 
@@ -76,7 +89,6 @@ above, user `pp_readonly`, password from `PP_READONLY_PASSWORD`.
 
 | Service | Phase | Link / host | Credential |
 |---|---|---|---|
-| HiveMQ TLS + users `edge-gw`, `ingest` | 5 | `127.0.0.1:8883` | set in Phase 5 |
 | Prometheus | 6 | set in Phase 6 | set in Phase 6 |
 
 ## v1 (fallback, separate folder)

@@ -104,7 +104,7 @@
     "z": "pp2_tab",
     "name": "to chart",
     "outputs": 1,
-    "func": "msg.topic = \"m\" + msg.ui.machine_id;   // one line per machine\nmsg.payload = msg.ui.vibration;\nreturn msg;",
+    "func": "// skip readings without a vibration value (BAD data) - the chart cannot plot null\nif (typeof msg.ui.vibration !== \"number\") { return null; }\nmsg.topic = \"m\" + msg.ui.machine_id;   // one line per machine\nmsg.payload = msg.ui.vibration;\nreturn msg;",
     "x": 1320,
     "y": 120,
     "wires": [
@@ -119,7 +119,7 @@
     "z": "pp2_tab",
     "name": "to risk",
     "outputs": 1,
-    "func": "msg.topic = \"m\" + msg.ui.machine_id;\nmsg.payload = msg.ui.risk;\nreturn msg;",
+    "func": "// skip readings that were not scored (BAD / UNSCORED -> risk null) - the chart cannot plot null\nif (typeof msg.ui.risk !== \"number\") { return null; }\nmsg.topic = \"m\" + msg.ui.machine_id;\nmsg.payload = msg.ui.risk;\nreturn msg;",
     "x": 1320,
     "y": 160,
     "wires": [

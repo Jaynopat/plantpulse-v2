@@ -1,5 +1,55 @@
 # PlantPulse v2 - Changelog
 
+## Phase 5 - Secured broker: TLS + MQTT users + topic permissions (2026-11-02)
+
+### Built
+- HiveMQ File RBAC extension 4.6.19 (downloaded by Jane). No README in the zip; README on GitHub + the jar
+  itself: config in `conf/config.xml`, users in `conf/credentials.xml` (legacy root names also accepted),
+  salted SHA-512 hashes `salt:iterations:hash` from the bundled generator; jar is Java 11 bytecode
+  (broker runs Java 21). The shipped sample credentials (incl. `admin-user` with access to `#`) are replaced.
+- `scripts/gen_certs.py`: private CA + broker cert (EC P-256, SAN localhost/127.0.0.1/hivemq/pp2-hivemq),
+  PKCS#12 keystore (PBESv1SHA1And3KeyTripleDESCBC + SHA1 MAC), `broker/conf/config.xml` (ONLY a TLS
+  listener on 8883, TLSv1.3/1.2), `credentials.xml` with only `edge-gw` (PUBLISH telemetry, NOT_RETAINED)
+  and `ingest` (SUBSCRIBE telemetry), hashed by the extension's own tool in a throwaway container.
+- `docker-compose.secure.yml`: `ports: !override` -> only 127.0.0.1:8883; mounts config, certs and
+  extensions (replaces the default allow-all extension).
+- `scripts/gen_secrets.py`: `PP_MQTT_EDGE_USER/PASSWORD`, `PP_MQTT_INGEST_USER/PASSWORD`,
+  `PP_BROKER_KEYSTORE_PASSWORD` (hex, .env only), `PP_MQTT_CA` (also to nodered.env - public cert path only).
+- `scripts/build_nodered_flow.py`: broker nodes use TLS + new `tls-config` node (CA `${PP_MQTT_CA}`,
+  verify server certificate). Verified in Node-RED's source that `${NAME}` is substituted in every node
+  property but NOT in credentials, so MQTT passwords are typed into the nodes (stored encrypted).
+- `scripts/check_phase.py`: Phase 5 checks (certs, RBAC file + only RBAC extension loaded, 1883 closed,
+  TLS verify with CA and refused without it, anonymous/wrong password refused, edge-gw SUBSCRIBE refused,
+  ingest PUBLISH not delivered, Node-RED TLS settings + logins match .env, replay over TLS). Phase 1 MQTT
+  check now tests 8883 TLS + login when the secured broker runs (same intent: broker accepts clients).
+- `experiments/attack_spoof.py`: 13 attacks + 1 documented limitation -> `experiments/results/attack_spoof.csv`.
+- `.gitignore`: `broker/conf/`, `broker/extensions/`.
+
+### Test results
+- HiveMQ log: RBAC extension 4.6.19 started; TLS listener 8883 [TLSv1.3, TLSv1.2]; no plain listener.
+- `check_phase.py 5` before the Node-RED steps: 6/8 PASS (anonymous rc=4, wrong password rc=5, edge-gw
+  SUBACK [128], ingest PUBLISH -> broker disconnect, TLSv1.3); Node-RED TLS + replay pending.
+- `check_phase.py 1`: 16/16 PASS with the secured broker. pytest 80 passed.
+- Fix (Phase 4 dashboard): "Failure risk per machine" chart threw `Cannot read properties of null` for
+  BAD/UNSCORED readings (risk = null). "to chart"/"to risk" now skip readings without a number (deployed
+  via admin API, `nodes` deploy; `dashboard_widgets_v2.json` updated).
+- Live setup issues: (1) Jane pasted the edge-gw password into chat -> rotated (new PP_MQTT_EDGE_PASSWORD,
+  re-hashed by gen_certs.py, HiveMQ reloads credentials.xml within 60 s). (2) In the TLS dialog the CA
+  field was empty and the name was typed into "Server Name" (which breaks host-name verification) ->
+  fixed via admin API (CA `${PP_MQTT_CA}`, server name empty, verify on); the new `p5_nodered_tls` check
+  caught it.
+- **check_phase 5: 8/8 PASS** (replay over TLS: 483 readings, broker nodes use edge-gw / ingest, passwords
+  match .env, TLS + verify on). check_phase 4 still 9/9, check_phase 1 16/16, pytest 80 passed.
+- **experiments/attack_spoof.py: 13/13 attacks blocked** (`experiments/results/attack_spoof.csv`):
+  anonymous rc=4, guessed password rc=5, rogue broker refused (self-signed certificate), edge-gw SUBSCRIBE
+  [128], ingest PUBLISH -> disconnected, retained message not stored, forged/tampered/cross-topic
+  BAD_SIGNATURE, malformed MALFORMED_ENVELOPE, replay REPLAY_OR_OUT_OF_ORDER, 1 h old STALE_OR_FUTURE,
+  seq +5000 SEQ_JUMP. Only the 7 attack messages appeared in rejected_messages; the live replay kept
+  being accepted. L1 (stolen HMAC key + next seq) not run: accepted by design - documented limitation.
+- Limitation for the report: Node-RED holds both MQTT identities and the HMAC master (it simulates both
+  the gateway and the ingest service on one PC); the broker separates the identities, but a compromised
+  Node-RED would have both.
+
 What was built in each phase, and the real test output. Phase 1 created this file.
 
 ## Phase 4 - Node-RED v2 flow (2026-11-02, code + tests; live run pending Jane's manual steps)

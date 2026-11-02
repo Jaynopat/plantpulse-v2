@@ -1,4 +1,4 @@
-"""Generate random secrets into .env and config/nodered.env. Phase 1 (Node-RED keys added in Phase 4).
+"""Generate random secrets into .env and config/nodered.env. Phase 1 (Node-RED keys Phase 4, broker Phase 5).
 
 Run from the repo root:   python scripts/gen_secrets.py
 - Every secret is secrets.token_urlsafe(32) (256 bits of randomness).
@@ -23,7 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ENV_FILE = ROOT / ".env"
 NODERED_ENV_FILE = ROOT / "config" / "nodered.env"
 
-RANDOM = object()  # marker: "generate a random value for this key"
+RANDOM = object()      # marker: "generate a random value for this key"
+RANDOM_HEX = object()  # random hex (MQTT passwords: never start with "-", which the HiveMQ
+                       # password tool would read as an option)
 
 # Everything the project needs. Order = order in the file.
 ENV_KEYS: dict[str, object] = {
@@ -51,6 +53,15 @@ ENV_KEYS: dict[str, object] = {
     "PP_HMAC_MASTER": RANDOM,
     "PP_MAX_SKEW_S": "300",
     "PP_MAX_SEQ_JUMP": "1000",
+    # Secured broker (Phase 5): TLS on 8883 + one MQTT identity per role (HiveMQ File RBAC).
+    # The passwords are typed into the Node-RED broker nodes (stored encrypted), so they are NOT
+    # copied to config/nodered.env.
+    "PP_MQTT_EDGE_USER": "edge-gw",
+    "PP_MQTT_EDGE_PASSWORD": RANDOM_HEX,
+    "PP_MQTT_INGEST_USER": "ingest",
+    "PP_MQTT_INGEST_PASSWORD": RANDOM_HEX,
+    "PP_BROKER_KEYSTORE_PASSWORD": RANDOM_HEX,
+    "PP_MQTT_CA": (ROOT / "broker" / "certs" / "ca.crt").as_posix(),
     # Node-RED (encrypts credentials stored in the flow file)
     "NODE_RED_CREDENTIAL_SECRET": RANDOM,
     # Node-RED editor login (Phase 4). Only its bcrypt HASH goes to config/nodered.env.
@@ -61,6 +72,7 @@ ENV_KEYS: dict[str, object] = {
 NODERED_KEYS: dict[str, object] = {
     "PP_MQTT_HOST": None,          # None = copy the value from .env
     "PP_MQTT_PORT": None,
+    "PP_MQTT_CA": None,            # CA certificate only (public) - no broker passwords
     "PP_HMAC_MASTER": None,
     "PP_MAX_SKEW_S": None,
     "PP_MAX_SEQ_JUMP": None,
@@ -146,7 +158,12 @@ def main() -> None:
         if old.get(key) and old[key] != "CHANGE_ME":
             env[key] = old[key]                       # keep existing value
         else:
-            env[key] = secrets.token_urlsafe(32) if default is RANDOM else str(default)
+            if default is RANDOM:
+                env[key] = secrets.token_urlsafe(32)
+            elif default is RANDOM_HEX:
+                env[key] = secrets.token_hex(24)
+            else:
+                env[key] = str(default)
             added.append(key)
     for key, value in old.items():                    # keep any extra keys Jane added
         env.setdefault(key, value)

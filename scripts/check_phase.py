@@ -215,10 +215,14 @@ def p1_grafana():
     return body.replace("\n", " ").replace("  ", "")[:80]
 
 
-@check("HiveMQ accepts an MQTT connection on 127.0.0.1:1883")
+@check("HiveMQ accepts an MQTT connection (1883 plain; after Phase 5: 8883 TLS + login)")
 def p1_mqtt():
     import paho.mqtt.client as mqtt
 
+    if _port_open(8883) and not _port_open(1883):     # Phase 5 secured broker: plain 1883 is closed on purpose
+        with MqttProbe("PP_MQTT_INGEST_USER", "PP_MQTT_INGEST_PASSWORD", "pp2-check-phase1") as p:
+            assert p.events.get("connack") == 0, f"CONNACK rc={p.events.get('connack')}"
+        return "CONNACK rc=0 on 8883 (TLS, user ingest) - secured broker from Phase 5"
     result = {}
     client = mqtt.Client(client_id="pp2-check-phase1")
     client.on_connect = lambda c, u, flags, rc: result.setdefault("rc", rc)
@@ -687,6 +691,231 @@ def p4_info():
     info("technician feedback", ", ".join(f"{k}={v}" for k, v in fb) or "none yet")
 
 
+# =========================================================================== Phase 5
+CERTS = ROOT / "broker" / "certs"
+RBAC_DIR = ROOT / "broker" / "extensions" / "hivemq-file-rbac-extension"
+MQTT_HOST, MQTT_TLS_PORT = "127.0.0.1", 8883
+TELEMETRY_FILTER = "plantpulse/+/+/+/+/telemetry"
+
+
+def _port_open(port: int, host: str = "127.0.0.1") -> bool:
+    s = socket.socket()
+    s.settimeout(2)
+    try:
+        return s.connect_ex((host, port)) == 0
+    finally:
+        s.close()
+
+
+def _env(name: str) -> str:
+    load_env()
+    return os.environ.get(name, "")
+
+
+class MqttProbe:
+    """One short MQTT 3.1.1 session over TLS (paho-mqtt 1.6.1), used by the checks and by
+    experiments/attack_spoof.py. user_env / password_env are .env key NAMES (None = anonymous).
+    ca=None -> trust only the operating system's public CAs (must FAIL against our private CA).
+    Records CONNACK, SUBACK and DISCONNECT codes and received messages in self.events."""
+
+    def __init__(self, user_env: str | None, password_env: str | None, client_id: str, ca: Path | None = None,
+                 use_system_ca: bool = False, password: str | None = None):
+        import paho.mqtt.client as mqtt
+        self.events: dict = {"messages": []}
+        c = mqtt.Client(client_id=client_id, clean_session=True)
+        if use_system_ca:
+            c.tls_set()                                   # public CAs only
+        else:
+            c.tls_set(ca_certs=str(ca or CERTS / "ca.crt"))   # verifies the chain AND the host name (SAN)
+        if user_env:
+            c.username_pw_set(_env(user_env), password if password is not None else _env(password_env))
+        c.on_connect = lambda _c, _u, _f, rc: self.events.setdefault("connack", rc)
+        c.on_subscribe = lambda _c, _u, _mid, granted: self.events.setdefault("suback", list(granted))
+        c.on_disconnect = lambda _c, _u, rc: self.events.setdefault("disconnect", rc)
+        c.on_message = lambda _c, _u, m: self.events["messages"].append((m.topic, m.payload))
+        self.client = c
+        c.connect(MQTT_HOST, MQTT_TLS_PORT, keepalive=10)    # TLS handshake happens here (raises on bad cert)
+        c.loop_start()
+        self.wait("connack")
+
+    def wait(self, key: str, timeout: float = 5.0) -> None:
+        deadline = time.time() + timeout
+        while key not in self.events and "disconnect" not in self.events and time.time() < deadline:
+            time.sleep(0.05)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.client.loop_stop()
+        self.client.disconnect()
+
+
+def _nodered_credentials() -> dict:
+    """Decrypt nodered/userdir/flows_cred.json (aes-256-ctr, key = sha256(credentialSecret)) - for
+    COMPARING typed credentials with .env only; values are never printed."""
+    import base64
+    import hashlib
+    import json
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    raw = json.loads((ROOT / "nodered" / "userdir" / "flows_cred.json").read_text(encoding="utf-8"))
+    if "$" in raw:
+        key = hashlib.sha256(_env("NODE_RED_CREDENTIAL_SECRET").encode()).digest()
+        blob = raw["$"]
+        dec = Cipher(algorithms.AES(key), modes.CTR(bytes.fromhex(blob[:32]))).decryptor()
+        raw = json.loads((dec.update(base64.b64decode(blob[32:])) + dec.finalize()).decode())
+    return raw
+
+
+@check("private CA + broker certificate: EC P-256, SAN localhost/127.0.0.1/hivemq/pp2-hivemq, signed by the CA")
+def p5_certs():
+    import datetime as dt
+    import ipaddress
+    from cryptography import x509
+    from cryptography.hazmat.primitives.asymmetric import ec
+    ca = x509.load_pem_x509_certificate((CERTS / "ca.crt").read_bytes())
+    br = x509.load_pem_x509_certificate((CERTS / "broker.crt").read_bytes())
+    for c in (ca, br):
+        assert isinstance(c.public_key(), ec.EllipticCurvePublicKey) and c.public_key().curve.name == "secp256r1"
+    assert ca.extensions.get_extension_for_class(x509.BasicConstraints).value.ca, "CA certificate is not a CA"
+    ca.public_key().verify(br.signature, br.tbs_certificate_bytes, ec.ECDSA(br.signature_hash_algorithm))
+    san = br.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+    names = set(san.get_values_for_type(x509.DNSName)) | {str(i) for i in san.get_values_for_type(x509.IPAddress)}
+    want = {"localhost", "127.0.0.1", "hivemq", "pp2-hivemq"}
+    assert want <= names, f"SAN missing {want - names}"
+    assert br.not_valid_after_utc > dt.datetime.now(dt.timezone.utc), "broker certificate expired"
+    assert ipaddress.ip_address("127.0.0.1")
+    return f"broker cert valid until {br.not_valid_after_utc:%Y-%m-%d}; SAN {', '.join(sorted(names))}"
+
+
+@check("RBAC users: only edge-gw (PUBLISH) and ingest (SUBSCRIBE), hashed; sample users and allow-all removed")
+def p5_rbac_file():
+    import xml.etree.ElementTree as ET  # nosec B405 - our own generated file
+    root = ET.parse(RBAC_DIR / "conf" / "credentials.xml").getroot()  # nosec B314
+    users = {u.findtext("name"): (u.findtext("password"), [r.text for r in u.iter("id")])
+             for u in root.iter("user")}
+    assert set(users) == {"edge-gw", "ingest"}, f"users in credentials.xml: {sorted(users)}"
+    roles = {r.findtext("id"): [(p.findtext("topic"), p.findtext("activity")) for p in r.iter("permission")]
+             for r in root.find("roles")}
+    assert roles[users["edge-gw"][1][0]] == [(TELEMETRY_FILTER, "PUBLISH")], roles
+    assert roles[users["ingest"][1][0]] == [(TELEMETRY_FILTER, "SUBSCRIBE")], roles
+    text = (RBAC_DIR / "conf" / "credentials.xml").read_text(encoding="utf-8")
+    for key in ("PP_MQTT_EDGE_PASSWORD", "PP_MQTT_INGEST_PASSWORD"):
+        assert _env(key) and _env(key) not in text, f"{key} appears in plain text"
+    assert all(pw.count(":") == 2 for pw, _ in users.values()), "passwords are not salt:iterations:hash"
+    ext = subprocess.run(["docker", "exec", "pp2-hivemq", "ls", "/opt/hivemq/extensions"], capture_output=True,
+                         text=True, timeout=30).stdout.split()
+    assert ext == ["hivemq-file-rbac-extension"], f"extensions in the broker: {ext}"
+    return "2 users, hashed (salted SHA-512); broker extensions: hivemq-file-rbac-extension only"
+
+
+@check("plain MQTT 1883 is closed; 8883 is bound to 127.0.0.1 only")
+def p5_ports():
+    assert not _port_open(1883), "port 1883 is still open"
+    assert _port_open(8883), "nothing listening on 127.0.0.1:8883 - start docker-compose.secure.yml"
+    out = subprocess.run(["docker", "port", "pp2-hivemq"], capture_output=True, text=True, timeout=30).stdout
+    assert out.strip() and all("127.0.0.1:" in ln for ln in out.strip().splitlines()), out
+    return out.strip().replace("\n", "; ")
+
+
+@check("TLS on 8883 verifies with the private CA (TLS 1.2+), and is refused with only public CAs")
+def p5_tls():
+    import ssl
+    ctx = ssl.create_default_context(cafile=str(CERTS / "ca.crt"))      # verifies chain + host name
+    with socket.create_connection((MQTT_HOST, MQTT_TLS_PORT), timeout=5) as raw:
+        with ctx.wrap_socket(raw, server_hostname=MQTT_HOST) as tls:
+            version, cipher = tls.version(), tls.cipher()[0]
+    assert version in ("TLSv1.3", "TLSv1.2"), version
+    try:
+        with socket.create_connection((MQTT_HOST, MQTT_TLS_PORT), timeout=5) as raw:
+            ssl.create_default_context().wrap_socket(raw, server_hostname=MQTT_HOST).close()
+        raise AssertionError("broker certificate was accepted WITHOUT our CA")
+    except ssl.SSLCertVerificationError:
+        pass
+    return f"{version} {cipher}; public-CA-only client refused (certificate verify failed)"
+
+
+@check("anonymous and wrong-password connections are refused")
+def p5_auth():
+    with MqttProbe(None, None, "pp2-check-anon") as p:
+        anon = p.events.get("connack")
+    with MqttProbe("PP_MQTT_EDGE_USER", None, "pp2-check-badpw", password="wrong-password") as p:
+        bad = p.events.get("connack")
+    assert anon not in (None, 0), f"anonymous CONNACK rc={anon}"
+    assert bad not in (None, 0), f"wrong password CONNACK rc={bad}"
+    return f"anonymous -> CONNACK rc={anon}, wrong password -> CONNACK rc={bad} (0 would be accepted)"
+
+
+@check("edge-gw: connects but SUBSCRIBE refused; ingest: SUBSCRIBE granted but PUBLISH not delivered")
+def p5_rbac_live():
+    with MqttProbe("PP_MQTT_EDGE_USER", "PP_MQTT_EDGE_PASSWORD", "pp2-check-edge") as p:
+        assert p.events.get("connack") == 0, f"edge-gw CONNACK rc={p.events.get('connack')}"
+        p.client.subscribe(TELEMETRY_FILTER, qos=1)
+        p.wait("suback")
+        edge_sub = p.events.get("suback") or p.events.get("disconnect")
+    assert edge_sub == [128], f"edge-gw SUBSCRIBE result {edge_sub} (128 = refused)"
+    topic = "plantpulse/site1/assembly/line1/M999/telemetry"
+    with MqttProbe("PP_MQTT_INGEST_USER", "PP_MQTT_INGEST_PASSWORD", "pp2-check-listen") as listener:
+        assert listener.events.get("connack") == 0, f"ingest CONNACK rc={listener.events.get('connack')}"
+        listener.client.subscribe(topic, qos=1)
+        listener.wait("suback")
+        granted = listener.events.get("suback")
+        assert granted in ([0], [1]), f"ingest SUBSCRIBE result {granted}"
+        with MqttProbe("PP_MQTT_INGEST_USER", "PP_MQTT_INGEST_PASSWORD", "pp2-check-ingpub") as pub:
+            pub.client.publish(topic, b"phase5-check: ingest must not be able to publish", qos=1)
+            time.sleep(3)
+            dropped_how = "disconnected by broker" if "disconnect" in pub.events else "dropped"
+        assert not listener.events["messages"], "a message published by ingest was DELIVERED"
+    return f"edge-gw SUBACK [128]; ingest SUBACK {granted}; ingest PUBLISH {dropped_how}, not delivered"
+
+
+@check("Node-RED broker nodes: TLS on, server certificate verified, CA = broker/certs/ca.crt, logins match .env")
+def p5_nodered_tls():
+    import json
+    nr = {k: v for k, v in (ln.split("=", 1) for ln in (ROOT / "config" / "nodered.env").read_text(
+        encoding="utf-8").splitlines() if "=" in ln and not ln.startswith("#"))}
+    assert nr.get("PP_MQTT_PORT") == "8883", (f"config/nodered.env PP_MQTT_PORT={nr.get('PP_MQTT_PORT')} - set "
+                                              "PP_MQTT_PORT=8883 in .env and run python scripts/gen_secrets.py")
+    flows = json.loads((ROOT / "nodered" / "userdir" / "flows.json").read_text(encoding="utf-8"))
+    by_id = {n["id"]: n for n in flows}
+    brokers = [n for n in flows if n.get("type") == "mqtt-broker" and n.get("clientid") in ("pp2-edge-gw", "pp2-ingest")]
+    assert len(brokers) == 2, f"found {len(brokers)} v2 broker nodes"
+    creds = _nodered_credentials()
+    expect = {"pp2-edge-gw": ("PP_MQTT_EDGE_USER", "PP_MQTT_EDGE_PASSWORD"),
+              "pp2-ingest": ("PP_MQTT_INGEST_USER", "PP_MQTT_INGEST_PASSWORD")}
+    for b in brokers:
+        who = b["clientid"]
+        assert b.get("usetls") is True, f"{who}: 'Use TLS' is not ticked"
+        assert b.get("port") in ("${PP_MQTT_PORT}", "8883"), f"{who}: port field is {b.get('port')!r}"
+        tls = by_id.get(b.get("tls"), {})
+        assert tls.get("verifyservercert") is True, f"{who}: 'Verify server certificate' is not ticked"
+        ca = tls.get("ca", "")
+        assert ca == "${PP_MQTT_CA}" or Path(ca).resolve() == (CERTS / "ca.crt").resolve(), \
+            f"{who}: CA field is {ca!r} (stray space or wrong path?)"
+        user_env, pw_env = expect[who]
+        c = creds.get(b["id"], {})
+        assert c.get("user") == _env(user_env), f"{who}: username is not {_env(user_env)}"
+        assert c.get("password") == _env(pw_env), f"{who}: password does not match {pw_env} in .env"
+    return "edge identity = edge-gw, ingest identity = ingest; TLS + verify on; passwords match .env"
+
+
+@check("replay data arrives over the secured broker (telemetry stored since the TLS broker started)")
+def p5_replay_tls():
+    import datetime as dt
+    started = subprocess.run(["docker", "inspect", "-f", "{{.State.StartedAt}}", "pp2-hivemq"], capture_output=True,
+                             text=True, timeout=30).stdout.strip()
+    since = dt.datetime.fromisoformat(started[:26].rstrip("Z") + "+00:00")
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT count(*), max(ingested_at) FROM telemetry WHERE ingested_at >= %s", (since,))
+        n, last = cur.fetchone()
+        cur.execute("SELECT reason, count(*) FROM rejected_messages WHERE received_at >= %s GROUP BY 1", (since,))
+        rej = cur.fetchall()
+    conn.close()
+    assert n > 0, "no telemetry since the TLS broker started - click 'Start replay v2' in Node-RED"
+    extra = (", rejected: " + ", ".join(f"{r}={c}" for r, c in rej)) if rej else ", 0 rejected"
+    return f"{n} readings since broker start {since:%H:%M:%S} UTC, last {last:%H:%M:%S}{extra}"
+
+
 PHASES = {
     1: [p1_env, p1_nodered_env, p1_gitignore, p1_ports_local, p1_tables, p1_hypertables,
         p1_roles_login, p1_public, p1_ingest_no_alerts, p1_ingest_insert, p1_api_no_failures,
@@ -696,6 +925,7 @@ PHASES = {
     3: [p3_ready, p3_401, p3_422, p3_200, p3_admin, p3_metrics, p3_feedback, p3_audit],
     4: [p4_flow_file, p4_sql_preflight, p4_v1_untouched, p4_editor_auth, p4_local_only, p4_email_node, p4_telemetry,
         p4_predictions, p4_resume, p4_info],
+    5: [p5_certs, p5_rbac_file, p5_ports, p5_tls, p5_auth, p5_rbac_live, p5_nodered_tls, p5_replay_tls],
 }
 
 

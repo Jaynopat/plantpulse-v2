@@ -29,6 +29,12 @@ python scripts/load_reference.py
 
 # 5. Check the phase
 python scripts/check_phase.py 1
+
+# Phase 5: secured broker (TLS 8883 + RBAC users). Needs the HiveMQ File RBAC extension unzipped into
+# broker/extensions/hivemq-file-rbac-extension/ (download from HiveMQ's GitHub releases).
+python scripts/gen_certs.py
+docker compose -f docker-compose.yml -f docker-compose.secure.yml up -d
+python scripts/check_phase.py 5
 ```
 
 Grafana: http://localhost:3000, user `admin`, password = `GRAFANA_ADMIN_PASSWORD` in `.env`.

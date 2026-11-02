@@ -1,11 +1,13 @@
-"""Generate the importable Node-RED flow nodered/plantpulse_v2_flows.json. Phase 4.
+"""Generate the importable Node-RED flow nodered/plantpulse_v2_flows.json. Phase 4 (TLS: Phase 5).
 
 Run from the repo root:   python scripts/build_nodered_flow.py
 
 The JavaScript of every function node lives in nodered/functions/NN_name.js (readable,
 reviewable, tested by tests/js_harness.js). This script puts that code into the flow JSON
 together with the wiring, so the flow you import is exactly the code that was tested.
-The flow contains NO secrets: brokers use ${PP_MQTT_HOST}/${PP_MQTT_PORT}, database configs use
+The flow contains NO secrets: brokers use ${PP_MQTT_HOST}/${PP_MQTT_PORT} over TLS (Phase 5: CA file
+${PP_MQTT_CA}, server certificate verified; the MQTT usernames/passwords are typed into the two broker
+nodes and stored encrypted, never in this file), database configs use
 field type "env" (the value is the NAME of an environment variable), function nodes use env.get().
 
 Sections on tab "PlantPulse v2" (CLAUDE.md section 2):
@@ -98,11 +100,20 @@ def comment(id_, text, x, y, info=""):
 
 
 def broker(id_, name, clientid):
+    """Phase 5: TLS on (port ${PP_MQTT_PORT} = 8883), using the shared TLS config node below."""
     return {"id": id_, "type": "mqtt-broker", "name": name, "broker": "${PP_MQTT_HOST}", "port": "${PP_MQTT_PORT}",
-            "clientid": clientid, "autoConnect": True, "usetls": False, "protocolVersion": "4", "keepalive": "60",
+            "clientid": clientid, "autoConnect": True, "usetls": True, "tls": "pp2_tls", "protocolVersion": "4",
+            "keepalive": "60",
             "cleansession": False, "autoUnsubscribe": True, "birthTopic": "", "birthQos": "0", "birthPayload": "",
             "birthMsg": {}, "closeTopic": "", "closePayload": "", "closeMsg": {}, "willTopic": "", "willQos": "0",
             "willPayload": "", "willMsg": {}, "userProps": "", "sessionExpiry": ""}
+
+
+def tls_config():
+    """Trust ONLY the PlantPulse private CA (broker/certs/ca.crt) and verify the broker certificate."""
+    return {"id": "pp2_tls", "type": "tls-config", "name": "PlantPulse private CA", "cert": "", "key": "",
+            "ca": "${PP_MQTT_CA}", "certname": "", "keyname": "", "caname": "", "servername": "",
+            "verifyservercert": True, "alpnprotocol": ""}
 
 
 def pg_config(id_, name, user_env, password_env, app_name):
@@ -124,6 +135,7 @@ def build_flow() -> list[dict]:
         # ---------------------------------------------------------------- config nodes (no secrets)
         broker("pp2_broker_edge", "HiveMQ v2 - edge identity", "pp2-edge-gw"),
         broker("pp2_broker_ingest", "HiveMQ v2 - ingest identity", "pp2-ingest"),
+        tls_config(),
         pg_config("pp2_pg_ingest", "pp_ingest (v2 writer)", "PP_INGEST_USER", "PP_INGEST_PASSWORD", "pp2-ingest"),
         pg_config("pp2_pg_readonly", "pp_readonly (v2 dashboards)", "PP_READONLY_USER", "PP_READONLY_PASSWORD",
                   "pp2-dashboard"),
@@ -211,7 +223,7 @@ def _check_wiring(nodes: list[dict]) -> None:
             for target in port:
                 if target not in ids:
                     raise ValueError(f"{n['id']} is wired to missing node {target}")
-        refs = {"mqtt in": "broker", "mqtt out": "broker", "postgresql": "postgreSQLConfig"}
+        refs = {"mqtt in": "broker", "mqtt out": "broker", "postgresql": "postgreSQLConfig", "mqtt-broker": "tls"}
         ref = refs.get(n["type"])
         if ref and n[ref] not in ids:
             raise ValueError(f"{n['id']} uses missing config node {n[ref]}")

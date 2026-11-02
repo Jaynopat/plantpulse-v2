@@ -1,0 +1,17 @@
+# PlantPulse v2 - Phase 5 - secured broker (CLAUDE.md section 7). Override for docker-compose.yml.
+# Start:   docker compose -f docker-compose.yml -f docker-compose.secure.yml up -d
+# Back to plain MQTT 1883 (Phases 1-4):   docker compose up -d
+# Needs scripts/gen_certs.py first (certificates, broker/conf/config.xml, RBAC users).
+services:
+  hivemq:
+    ports: !override
+      - "127.0.0.1:8883:8883"     # TLS only; plain 1883 is no longer published (and not configured)
+    volumes:
+      - pp2_hivemq_data:/opt/hivemq/data
+      # HiveMQ config with ONLY the TLS listener (git-ignored: contains the keystore password)
+      - ./broker/conf/config.xml:/opt/hivemq/conf/config.xml:ro
+      - ./broker/certs:/opt/hivemq/certs:ro
+      # Mounting our extensions folder REPLACES the image's default hivemq-allow-all-extension, so
+      # only the File RBAC extension decides who may connect, publish and subscribe. Not read-only:
+      # the extension writes old credentials into credentials-archive/ when credentials.xml changes.
+      - ./broker/extensions:/opt/hivemq/extensions
