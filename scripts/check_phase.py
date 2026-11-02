@@ -1,4 +1,4 @@
-"""Automated "done when" checks for each PlantPulse v2 phase. Phase 1 (later phases add checks).
+"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-2 (later phases add checks).
 
 Run from the repo root:   python scripts/check_phase.py 1
 Prints one PASS/FAIL line per check and exits with code 1 if anything failed.
@@ -228,10 +228,124 @@ def p1_mqtt():
     return "CONNACK rc=0 (no auth yet - TLS + auth arrive in Phase 5)"
 
 
+# =========================================================================== Phase 2
+MODELS = ROOT / "models"
+BUNDLE_FILES = ["comp1.txt", "comp2.txt", "comp3.txt", "comp4.txt", "calibration.json", "metadata.json",
+                "report.md", "evaluation.png", "manifest.json"]
+
+
+def _signing_key() -> bytes:
+    from plantpulse.config import get_secret
+    return get_secret("PP_MODEL_SIGNING_KEY").encode()
+
+
+def _production():
+    from plantpulse.model import ModelBundle, production_dir
+    return ModelBundle.load(production_dir(MODELS), _signing_key())
+
+
+@check("production model is a v2 monotone model and its signed manifest verifies")
+def p2_production():
+    b = _production()
+    assert b.metadata["feature_set"] == "v2" and b.metadata["monotone_enabled"], "production is an ablation run"
+    return f"{b.version}, mean PR-AUC {b.metadata['summary']['mean_pr_auc']:.4f}"
+
+
+@check("three runs exist (v2, v1 ablation, v2 no-monotone), each with all artifacts")
+def p2_three_runs():
+    from plantpulse.model import load_registry
+    found = {}
+    for h in load_registry(MODELS)["history"]:
+        missing = [f for f in BUNDLE_FILES if not (MODELS / h["version"] / f).is_file()]
+        assert not missing, f"{h['version']} missing {missing}"
+        found[(h["feature_set"], h["monotone"])] = h["version"]
+    want = {("v2", True): "v2", ("v1", True): "v1", ("v2", False): "v2 no-monotone"}
+    absent = [label for k, label in want.items() if k not in found]
+    assert not absent, f"no run for: {absent}"
+    return ", ".join(found[k] for k in want)
+
+
+@check("every run verifies with the signing key")
+def p2_all_verify():
+    from plantpulse.model import load_registry
+    from plantpulse.security import verify_bundle
+    versions = [h["version"] for h in load_registry(MODELS)["history"]]
+    for v in versions:
+        verify_bundle(MODELS / v, _signing_key())
+    return f"{len(versions)} bundles"
+
+
+@check("no pickle/joblib files under models/")
+def p2_no_pickle():
+    bad = [p.name for p in MODELS.rglob("*") if p.suffix in {".pkl", ".pickle", ".joblib"}]
+    assert not bad, bad
+    return "none"
+
+
+@check("tampered copy of the production model is refused")
+def p2_tamper():
+    import shutil
+    import tempfile
+    from plantpulse.model import ModelBundle, production_dir
+    from plantpulse.security import ManifestError
+    src = production_dir(MODELS)
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / src.name
+        shutil.copytree(src, copy)
+        with open(copy / "comp3.txt", "a", encoding="utf-8") as f:
+            f.write("\n")
+        try:
+            ModelBundle.load(copy, _signing_key())
+        except ManifestError as exc:
+            return f"refused: {exc}"
+    raise AssertionError("tampered model LOADED")
+
+
+@check("production metadata: thresholds (critical >= warning), quality limits, drift reference")
+def p2_metadata():
+    m = _production().metadata
+    for c, t in m["thresholds"].items():
+        assert 0 < t["warning"] <= t["critical"] <= 0.99, f"{c}: {t}"
+    assert set(m["quality_limits"]["sensors"]) == {"volt", "rotate", "pressure", "vibration"}
+    missing = [f for f in m["features"] if f not in m["drift_reference"]]
+    assert not missing, f"no drift reference for {missing}"
+    fb = [c for c, t in m["thresholds"].items() if t["critical_fallback"]]
+    return f"{len(m['thresholds'])} components, {len(m['drift_reference'])} drift features, fallback used: {fb or 'none'}"
+
+
+@check("production report has maintenance-level metrics")
+def p2_maintenance_metrics():
+    m = _production().metadata["metrics_test"]
+    for c in ["comp1", "comp2", "comp3", "comp4"]:
+        for k in ["pr_auc", "roc_auc", "precision_at_warning", "recall_at_warning", "recall_at_precision_0_6",
+                  "failures", "detected", "median_lead_time_h", "false_alarms_per_machine_month"]:
+            assert k in m[c], f"{c} missing {k}"
+    s = _production().metadata["summary"]
+    return f"{s['failures_detected']}/{s['failures_total']} test failures detected"
+
+
+@check("replay file built from the test period (+168 h warm-up)")
+def p2_replay():
+    import pandas as pd
+    from plantpulse.config import load_config
+    cfg = load_config()
+    path = ROOT / cfg["data"]["dir"] / "telemetry_replay.csv"
+    df = pd.read_csv(path)
+    cols = ["datetime", "machineID", "volt", "rotate", "pressure", "vibration", "model", "age"]
+    assert list(df.columns) == cols, f"columns {list(df.columns)}"
+    assert df["datetime"].str.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$").all(), "datetime not ISO"
+    first = pd.Timestamp(df["datetime"].min())
+    expected = pd.Timestamp(cfg["data"]["val_end"]) - pd.Timedelta(hours=cfg["features"]["history_h"])
+    assert first == expected, f"starts {first}, expected {expected}"
+    return f"{len(df)} rows, machines {sorted(df['machineID'].unique().tolist())}, from {first:%Y-%m-%d %H:%M}"
+
+
 PHASES = {
     1: [p1_env, p1_nodered_env, p1_gitignore, p1_ports_local, p1_tables, p1_hypertables,
         p1_roles_login, p1_public, p1_ingest_no_alerts, p1_ingest_insert, p1_api_no_failures,
         p1_api_no_delete, p1_readonly_no_insert, p1_reference_counts, p1_grafana, p1_mqtt],
+    2: [p2_production, p2_three_runs, p2_all_verify, p2_no_pickle, p2_tamper, p2_metadata,
+        p2_maintenance_metrics, p2_replay],
 }
 
 

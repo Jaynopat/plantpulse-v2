@@ -2,6 +2,54 @@
 
 What was built in each phase, and the real test output. Phase 1 created this file.
 
+## Phase 2 - The v2 model (2026-11-02)
+
+### Built
+- `plantpulse/features.py`: ONE feature definition for training (pandas time-based rolling) and live
+  scoring (numpy, one reading at a time); ddof=0 everywhere; `RefData` (sorted int64-ns arrays);
+  error counts in (t-24h, t]; hours since replacement strictly before t; `monotone_for`; `vibration_zscore`.
+- `plantpulse/training.py`: labels (fail within 24 h), time split with 24 h embargo, healthy rows
+  down-sampled to 20% in train only, one LightGBM per component (monotone, scale_pos_weight <= 50),
+  isotonic calibration as JSON, cost-based warning + precision-based critical (agreed fallback,
+  recorded as `critical_fallback`), test + maintenance-level metrics, learned data-quality limits,
+  drift reference, report.md, evaluation.png.
+- `plantpulse/model.py`: `ModelBundle.load` verifies the manifest and loads from the verified bytes;
+  registry (`models/registry.json`); `promote()` refuses a PR-AUC drop > 0.01 unless forced.
+- `plantpulse/security.py`: SHA-256 of every bundle file + HMAC-SHA256 signed manifest.
+- `ml/train_v2.py`, `ml/promote.py`, `ml/prep_data_v2.py`, `scripts/verify_model.py`.
+- Tests: `tests/conftest.py` (synthetic Azure-shaped data), `helpers.py`, `test_features_parity.py`,
+  `test_security.py`, `test_pipeline_smoke.py`. `pytest.ini` gained `pythonpath = .`.
+- `scripts/check_phase.py`: Phase 2 checks. `docs/results_model_comparison.md`.
+
+### Decisions applied
+- Decision 3 (critical fallback) - used by all 4 components of the v1 ablation, none in production.
+- Decision 4 - only a default run (v2, monotone) may auto-become production; ablations never do.
+- The DecisionService + alert part of the smoke test is deferred to Phase 3 (the class is built there).
+
+### Test results
+`python -m pytest -v` -> **22 passed** in 25.45 s (feature parity x4 incl. v1, hours_since at failure,
+v1 set, ddof=0, half-open error window, monotone signs, z-score; manifest x6; smoke x6).
+
+Real Azure data (each run 27-36 s):
+
+| Run | Version | Mean PR-AUC | Failures detected |
+|---|---|---|---|
+| v2 (production) | 20261102-005351-v2 | 0.9896 | 121/121 |
+| v1 features | 20261102-005437-v1 | 0.2491 | 121/121 |
+| v2 no monotone | 20261102-005515-v2-nomono | 0.9911 | 121/121 |
+
+- `verify_model.py --demo-tamper`: `REFUSED tampered copy: comp1.txt has been modified` and
+  `REFUSED wrong key: bad signature` (exit 0).
+- `prep_data_v2`: 8,195 rows, machines 13, 15, 20, 21, 37, 2015-10-25 -> 2016-01-01, 15 failures,
+  about 27 min at 5 msg/s.
+- `python scripts/check_phase.py 2` -> **8/8 PASS**.
+
+### Findings to discuss (see docs/results_model_comparison.md)
+- With v2 features, warning precision is already >= 0.8, so critical = warning for every component:
+  model-based alerts are always CRITICAL; WARNING only comes from the vibration rule layer.
+- Median lead time is 23 h for every run, which is the ceiling set by the 24 h label window.
+- Leak check: errors at a failure hour are rare (4 of 3,919); the models rely mainly on 24 h sensor means.
+
 ## Phase 1 - Secrets, Docker stack, database, reference data (2026-11-02)
 
 ### Decisions agreed before building (fill gaps in CLAUDE.md)

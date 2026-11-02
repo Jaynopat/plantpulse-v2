@@ -29,6 +29,10 @@ Or open `.env` in VS Code and copy the text after the `=` on that line.
 | TimescaleDB (read-only) | 1 | same | `pp_readonly` | `PP_READONLY_PASSWORD` | Grafana + dashboard feeds; safe for browsing data |
 | **HiveMQ** (MQTT broker) | 1 | `127.0.0.1:1883` | none | none | No auth yet; TLS on 8883 + users from Phase 5 |
 
+**Phase 2 (no new logins):** model files are signed with `PP_MODEL_SIGNING_KEY` from `.env`.
+Without it, `python -m ml.train_v2`, `ml.promote` and `scripts/verify_model.py` stop with a clear
+message. If this key changes, existing models no longer verify and must be retrained.
+
 Connecting to the database with a tool such as pgAdmin or DBeaver: use the host/port/database
 above, user `pp_readonly`, password from `PP_READONLY_PASSWORD`.
 
