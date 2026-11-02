@@ -5,7 +5,8 @@
 # passed to psql as variables - they are never written into this file.
 #
 #   pp_ingest   (Node-RED ingest flow) INSERT telemetry, predictions, rejected_messages; SELECT machines
-#   pp_api      (decision service)     SELECT reference (NOT failures), telemetry, predictions, alerts;
+#   pp_api      (decision service)     SELECT reference (NOT failures), telemetry, predictions, alerts,
+#                                      audit_log (warm start needs the last reset time);
 #                                      INSERT/UPDATE alerts; INSERT alert_feedback, audit_log, drift_metrics
 #   pp_readonly (Grafana, dashboards)  SELECT on every table, nothing else
 set -euo pipefail
@@ -36,7 +37,9 @@ GRANT SELECT ON machines TO pp_ingest;
 
 -- pp_api: read what it needs to score and warm-start; manage alerts; write governance records.
 -- No SELECT on failures: the model must never see ground truth at serving time.
-GRANT SELECT ON machines, maintenance, errors, telemetry, predictions, alerts TO pp_api;
+-- audit_log SELECT: warm start resumes the current replay session (readings since the last
+-- /admin/reset), otherwise rows from earlier replays of the same 2015 period look 'newer'.
+GRANT SELECT ON machines, maintenance, errors, telemetry, predictions, alerts, audit_log TO pp_api;
 GRANT INSERT, UPDATE ON alerts TO pp_api;
 GRANT INSERT ON alert_feedback, audit_log, drift_metrics TO pp_api;
 GRANT USAGE ON SEQUENCE alert_feedback_id_seq, audit_log_id_seq TO pp_api;

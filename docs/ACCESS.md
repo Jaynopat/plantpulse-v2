@@ -35,6 +35,19 @@ Or open `.env` in VS Code and copy the text after the `=` on that line.
 | API: health / ready | 3 | http://localhost:8000/health, http://localhost:8000/ready | none | none | Open on purpose (monitoring) |
 | API: feedback links | 3 | `/feedback/<alert_id>?action=...&token=...` | signed link in the alert e-mail | signed with `PP_FEEDBACK_KEY` | The link only shows a page; the button confirms |
 
+| **Node-RED v2 editor** | 4 | http://localhost:1880 | `admin` | `NODE_RED_ADMIN_PASSWORD` (in `.env`) | Separate v2 instance (`nodered/userdir`); v1's Node-RED is untouched |
+| **Node-RED v2 dashboard** | 4 | http://localhost:1880/dashboard | none | none | Local only (127.0.0.1) |
+| E-mail node (SMTP) | 4 | inside the "Email alert v2" node | `PP_SMTP_USER` (in `config/nodered.env`) | `PP_SMTP_PASSWORD` (in `config/nodered.env`) | Typed into the node once; stored encrypted with `NODE_RED_CREDENTIAL_SECRET` |
+
+**Start Node-RED v2** (stop v1's Node-RED first - both use port 1880):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-nodered.ps1
+```
+
+**Switch back to v1:** stop v2 Node-RED (Ctrl+C) and uvicorn, `docker compose stop` in `plantpulse_v2`,
+`docker compose start` in `C:\Users\User\plantpulse`, then run plain `node-red`.
+
 **Start the API** (keep this terminal open while Node-RED runs):
 
 ```powershell
@@ -63,7 +76,6 @@ above, user `pp_readonly`, password from `PP_READONLY_PASSWORD`.
 
 | Service | Phase | Link / host | Credential |
 |---|---|---|---|
-| Node-RED editor + Dashboard | 4 | http://localhost:1880 | set in Phase 4 |
 | HiveMQ TLS + users `edge-gw`, `ingest` | 5 | `127.0.0.1:8883` | set in Phase 5 |
 | Prometheus | 6 | set in Phase 6 | set in Phase 6 |
 

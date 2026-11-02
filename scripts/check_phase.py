@@ -1,5 +1,7 @@
-"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-3 (later phases add checks).
+"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-4 (later phases add checks).
 Phase 3 needs the API running:  uvicorn api.app:app --host 127.0.0.1 --port 8000
+Phase 4 also needs Node-RED (scripts/start-nodered.ps1) and a replay started. [INFO] lines are
+information, not pass/fail.
 
 Run from the repo root:   python scripts/check_phase.py 1
 Prints one PASS/FAIL line per check and exits with code 1 if anything failed.
@@ -98,8 +100,10 @@ def p1_env():
 def p1_nodered_env():
     text = (ROOT / "config" / "nodered.env").read_text(encoding="utf-8")
     load_env()
-    for k in ["POSTGRES_PASSWORD", "PP_API_PASSWORD", "PP_MODEL_SIGNING_KEY", "PP_FEEDBACK_KEY"]:
-        assert os.environ[k] not in text, f"{k} value leaked into nodered.env"
+    for k in ["POSTGRES_PASSWORD", "PP_API_PASSWORD", "PP_MODEL_SIGNING_KEY", "PP_FEEDBACK_KEY",
+              "NODE_RED_ADMIN_PASSWORD"]:
+        if k in os.environ:
+            assert os.environ[k] not in text, f"{k} value leaked into nodered.env"
     return "least-privilege subset only"
 
 
@@ -466,6 +470,223 @@ def p3_audit():
     return f"{n} startup entr{'y' if n == 1 else 'ies'}, latest {at:%Y-%m-%d %H:%M:%S %Z}"
 
 
+# =========================================================================== Phase 4
+FLOW_JSON = ROOT / "nodered" / "plantpulse_v2_flows.json"
+V1_BACKUP = Path.home() / "plantpulse_v1_backup_2026-11-01"
+
+
+def info(name: str, detail: str) -> None:
+    """An information line (not a pass/fail check)."""
+    RESULTS.append((None, name, detail))
+
+
+def _flow_nodes() -> list[dict]:
+    import json
+    return json.loads(FLOW_JSON.read_text(encoding="utf-8"))
+
+
+def _flow_sql(name: str) -> str:
+    return next(n["query"] for n in _flow_nodes() if n.get("type") == "postgresql" and n.get("name") == name)
+
+
+def _since_reset() -> str:
+    """Timestamp of the last /admin/reset (start of the current replay)."""
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT COALESCE(max(at), now() - interval '1 hour') FROM audit_log WHERE action = 'reset'")
+        at = cur.fetchone()[0]
+    conn.close()
+    return at
+
+
+@check("flow file is up to date with nodered/functions/*.js and contains no secrets")
+def p4_flow_file():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bf", ROOT / "scripts" / "build_nodered_flow.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.render() == FLOW_JSON.read_text(encoding="utf-8"), "stale - run python scripts/build_nodered_flow.py"
+    text = FLOW_JSON.read_text(encoding="utf-8")
+    load_env()
+    for k, v in os.environ.items():
+        if k.startswith(("PP_", "POSTGRES_", "GRAFANA_", "NODE_RED_")) and len(v) >= 20:
+            assert v not in text, f"value of {k} found in the flow file"
+    funcs = sum(1 for n in _flow_nodes() if n["type"] == "function")
+    return f"{funcs} function nodes, no secret values, DB settings via env"
+
+
+@check("store / rejection SQL runs as pp_ingest, feeds as pp_readonly (pre-flight, rolled back)")
+def p4_sql_preflight():
+    import json
+    store = _flow_sql("Store telemetry + prediction (pp_ingest)")
+    reject = _flow_sql("Store rejected_messages (pp_ingest)")
+    scored = ["2015-11-01T06:00:00+00:00", 7, 171.5, 452.2, 99.7, 40.5, "chk-M007-1", "OK", "", True, 0.12,
+              "none", 0.01, 0.02, 0.03, 0.04, "NONE", 0.5, False, "chk", json.dumps([]), json.dumps({"a": 1})]
+    unscored = scored[:7] + ["UNSCORED", "API_UNAVAILABLE", False] + [None] * 12
+    conn = connect("pp_ingest")
+    try:
+        with conn.cursor() as cur:
+            cur.execute("PREPARE pp_store AS " + store)
+            for params in (scored, unscored):
+                cur.execute("EXECUTE pp_store (" + ", ".join(["%s"] * 22) + ")", params)
+            cur.execute("PREPARE pp_reject AS " + reject)
+            cur.execute("EXECUTE pp_reject (%s, %s, %s, %s, %s)", ["t", "M007", "x", "CHECK", "rolled back"])
+    finally:
+        conn.rollback()
+        conn.close()
+    conn = connect("pp_readonly")
+    try:
+        with conn.cursor() as cur:
+            for name in ("Feed: latest per machine (table)", "Feed: fleet max risk (gauge)", "Feed: open alerts (table)"):
+                cur.execute(_flow_sql(name))
+    finally:
+        conn.rollback()
+        conn.close()
+    return "store (scored + unscored), rejection insert, 3 dashboard feeds OK"
+
+
+@check("v1 Node-RED untouched (flows identical to the Phase 0 backup); v2 uses its own userDir")
+def p4_v1_untouched():
+    v1 = Path.home() / ".node-red"
+    for name, backup in (("flows.json", "v1_flows_backup.json"), ("flows_cred.json", "flows_cred.json")):
+        assert (v1 / name).read_bytes() == (V1_BACKUP / backup).read_bytes(), f"v1 {name} differs from backup"
+    assert (ROOT / "nodered" / "userdir").is_dir(), "nodered/userdir missing - run scripts/start-nodered.ps1"
+    return f"{v1} unchanged; v2 in nodered/userdir"
+
+
+@check("Node-RED editor requires a login (adminAuth)")
+def p4_editor_auth():
+    import urllib.error
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:1880/flows", timeout=5) as r:  # nosec B310 - local
+            raise AssertionError(f"/flows answered {r.status} WITHOUT login")
+    except urllib.error.HTTPError as e:
+        assert e.code == 401, f"HTTP {e.code}"
+    return "GET /flows without login -> 401"
+
+
+@check("Node-RED (1880) and API (8000) not reachable from the network address")
+def p4_local_only():
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        probe.connect(("192.0.2.1", 9))      # no packet is sent; just picks the outgoing interface
+        lan_ip = probe.getsockname()[0]
+    finally:
+        probe.close()
+    if lan_ip.startswith("127."):
+        return "no network interface - nothing to expose"
+    for port in (1880, 8000):
+        s = socket.socket()
+        s.settimeout(2)
+        try:
+            assert s.connect_ex((lan_ip, port)) != 0, f"port {port} is reachable on {lan_ip}"
+        finally:
+            s.close()
+    return f"{lan_ip}:1880 and {lan_ip}:8000 refused"
+
+
+@check("deployed e-mail node: server/port exactly ${PP_SMTP_HOST}/${PP_SMTP_PORT}, credentials saved")
+def p4_email_node():
+    import json
+    userdir = ROOT / "nodered" / "userdir"
+    flows = json.loads((userdir / "flows.json").read_text(encoding="utf-8"))
+    mail = [n for n in flows if n.get("type") == "e-mail" and not n.get("d")]
+    assert mail, "no enabled e-mail node deployed"
+    for m in mail:
+        # Node-RED only substitutes an env variable when the field is EXACTLY "${NAME}" (no spaces)
+        assert m["server"] == "${PP_SMTP_HOST}", f"server field is {m['server']!r} (stray space or typo?)"
+        assert m["port"] == "${PP_SMTP_PORT}", f"port field is {m['port']!r}"
+        assert m.get("name", "") == "", "the node's To field must be empty so PP_ALERT_TO is used"
+    assert (userdir / "flows_cred.json").exists(), "no credentials saved - enter SMTP user/password in the node"
+    return f"{len(mail)} e-mail node(s) OK; credentials file present (encrypted)"
+
+
+@check("telemetry arriving since the replay started")
+def p4_telemetry():
+    since = _since_reset()
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT count(*), max(event_time), max(ingested_at) FROM telemetry WHERE ingested_at >= %s",
+                    (since,))
+        n, max_et, last = cur.fetchone()
+    conn.close()
+    assert n > 0, "no telemetry since the last reset - click 'Start replay v2' in Node-RED"
+    return f"{n} rows since {since:%H:%M:%S}, replay clock at {max_et:%Y-%m-%d %H:%M}, last insert {last:%H:%M:%S}"
+
+
+@check("predictions carry the production model_version, msg_id and features")
+def p4_predictions():
+    from plantpulse.model import load_registry
+    prod = load_registry(MODELS)["production"]
+    n_feat = len(_production().features)
+    since = _since_reset()
+    with connect("admin") as conn, conn.cursor() as cur:
+        # LATERAL join instead of a sub-query inside FILTER: TimescaleDB's parallel workers fail on the
+        # latter ("subplan was not initialized") once the table is large enough to be scanned in parallel.
+        cur.execute("SELECT count(*), count(*) FILTER (WHERE p.model_version = %s AND p.msg_id IS NOT NULL "
+                    "AND k.n = %s) "
+                    "FROM predictions p CROSS JOIN LATERAL "
+                    "(SELECT count(*) AS n FROM jsonb_object_keys(COALESCE(p.features, '{}'::jsonb))) k "
+                    "WHERE p.ingested_at >= %s", (prod, n_feat, since))
+        total, good = cur.fetchone()
+    conn.close()
+    assert total > 0, "no predictions since the last reset"
+    assert good == total, f"{total - good} of {total} predictions lack model_version/msg_id/{n_feat} features"
+    return f"{total} predictions, all model {prod}, msg_id set, {n_feat} features each"
+
+
+@check("API restart resumes the current replay (warm start ignores earlier replays; no OUT_OF_ORDER)")
+def p4_resume():
+    # The replay clock only moves forward per machine, so an OUT_OF_ORDER reading in this replay means
+    # a restarted API reloaded history from an EARLIER replay of the same 2015 period (Phase 4 bug).
+    from plantpulse.config import db_params
+    from plantpulse.db import Database
+    since = _since_reset()
+    rows = Database(db_params("pp_api", "PP_API_PASSWORD")).recent_telemetry(168)
+    assert rows is not None, "warm-start query failed as pp_api (needs SELECT on audit_log)"
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT machine_id, max(event_time) FROM telemetry WHERE ingested_at >= %s "
+                    "AND data_quality IN ('OK', 'SUSPECT') GROUP BY 1", (since,))
+        session_newest = dict(cur.fetchall())
+        cur.execute("SELECT count(*) FROM telemetry WHERE ingested_at >= %s AND quality_flags LIKE %s",
+                    (since, "%OUT_OF_ORDER%"))
+        out_of_order = cur.fetchone()[0]
+    conn.close()
+    ahead = sorted({int(m) for m, et, *_ in rows if et > session_newest.get(m, et)})
+    assert not ahead, f"warm start would load readings newer than this replay for machines {ahead}"
+    assert out_of_order == 0, (f"{out_of_order} readings rejected OUT_OF_ORDER since the replay started "
+                               "(restart uvicorn with the fixed code, then press Start replay v2 again)")
+    return f"warm start loads {len(rows)} readings from this replay only; 0 OUT_OF_ORDER"
+
+
+def p4_info():
+    since = _since_reset()
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT data_quality, count(*) FROM telemetry WHERE ingested_at >= %s GROUP BY 1 ORDER BY 2 DESC",
+                    (since,))
+        dq = cur.fetchall()
+        cur.execute("SELECT quality_flags, count(*) FROM telemetry WHERE ingested_at >= %s "
+                    "AND quality_flags IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 5", (since,))
+        flags = cur.fetchall()
+        cur.execute("SELECT severity, count(*) FROM predictions WHERE ingested_at >= %s GROUP BY 1 ORDER BY 2 DESC",
+                    (since,))
+        sev = cur.fetchall()
+        cur.execute("SELECT machine_id, component, severity, status, opened_at FROM alerts WHERE created_at >= %s "
+                    "ORDER BY opened_at", (since,))
+        alerts = cur.fetchall()
+        cur.execute("SELECT reason, count(*) FROM rejected_messages WHERE received_at >= %s GROUP BY 1 ORDER BY 2 DESC",
+                    (since,))
+        rej = cur.fetchall()
+        cur.execute("SELECT action, count(*) FROM alert_feedback WHERE created_at >= %s GROUP BY 1", (since,))
+        fb = cur.fetchall()
+    conn.close()
+    info("data quality since replay start", ", ".join(f"{k}={v}" for k, v in dq) or "none yet")
+    info("most common quality flags", ", ".join(f"{k}={v}" for k, v in flags) or "none")
+    info("prediction severities", ", ".join(f"{k}={v}" for k, v in sev) or "none yet")
+    info(f"alerts opened since replay start: {len(alerts)}",
+         "\n       ".join(f"M{m:03d} {c} {s} {st} at {o:%Y-%m-%d %H:%M}" for m, c, s, st, o in alerts) or "none yet")
+    info("rejected MQTT messages", ", ".join(f"{k}={v}" for k, v in rej) or "none (no attacks / no bad messages)")
+    info("technician feedback", ", ".join(f"{k}={v}" for k, v in fb) or "none yet")
+
+
 PHASES = {
     1: [p1_env, p1_nodered_env, p1_gitignore, p1_ports_local, p1_tables, p1_hypertables,
         p1_roles_login, p1_public, p1_ingest_no_alerts, p1_ingest_insert, p1_api_no_failures,
@@ -473,6 +694,8 @@ PHASES = {
     2: [p2_production, p2_three_runs, p2_all_verify, p2_no_pickle, p2_tamper, p2_metadata,
         p2_maintenance_metrics, p2_replay],
     3: [p3_ready, p3_401, p3_422, p3_200, p3_admin, p3_metrics, p3_feedback, p3_audit],
+    4: [p4_flow_file, p4_sql_preflight, p4_v1_untouched, p4_editor_auth, p4_local_only, p4_email_node, p4_telemetry,
+        p4_predictions, p4_resume, p4_info],
 }
 
 
@@ -482,11 +705,16 @@ def main() -> None:
     phase = int(sys.argv[1])
     print(f"PlantPulse v2 - Phase {phase} checks\n")
     for fn in PHASES[phase]:
-        fn()
+        try:
+            fn()
+        except Exception as exc:  # an info block failing must not hide the check results
+            info(fn.__name__, f"could not collect: {type(exc).__name__}: {exc}")
     for ok, name, detail in RESULTS:
-        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f"\n       {detail}" if detail else ""))
-    failed = sum(not ok for ok, _, _ in RESULTS)
-    print(f"\n{len(RESULTS) - failed}/{len(RESULTS)} PASS" + (f", {failed} FAIL" if failed else " - phase complete"))
+        tag = "INFO" if ok is None else ("PASS" if ok else "FAIL")
+        print(f"[{tag}] {name}" + (f"\n       {detail}" if detail else ""))
+    checks = [ok for ok, _, _ in RESULTS if ok is not None]
+    failed = sum(not ok for ok in checks)
+    print(f"\n{len(checks) - failed}/{len(checks)} PASS" + (f", {failed} FAIL" if failed else " - phase complete"))
     sys.exit(1 if failed else 0)
 
 

@@ -1,4 +1,5 @@
-"""Security helpers: signed model manifests (Phase 2), feedback tokens (Phase 3).
+"""Security helpers: signed model manifests (Phase 2), feedback tokens (Phase 3),
+MQTT message envelopes (Phase 4 - Python twin of the Node-RED edge/ingest code).
 
 Why: v1 loaded its model with joblib (pickle), and loading a pickle can run arbitrary code.
 v2 stores models as plain-text LightGBM files plus JSON, and every file in a model folder is
@@ -9,6 +10,7 @@ and returns the verified bytes, so the file cannot be swapped between check and 
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -87,3 +89,28 @@ def feedback_token(key: bytes, alert_id: str, action: str) -> str:
 
 def verify_feedback_token(key: bytes, alert_id: str, action: str, token: str | None) -> bool:
     return hmac.compare_digest(feedback_token(key, alert_id, action), str(token or ""))
+
+
+# ------------------------------------------------------------------------------- MQTT envelopes
+# Same algorithm as nodered/functions/03_edge_build_sign.js and 04_ingest_verify.js (CLAUDE.md s.7):
+#   device_key = hex(HMAC-SHA256(PP_HMAC_MASTER, asset_id))    -> the hex TEXT is the key
+#   sig        = base64(HMAC-SHA256(device_key, body))           -> body is the exact JSON string
+# Each machine gets its own key, so a key stolen from one gateway cannot sign for another asset.
+ENVELOPE_KID = "hmac-sha256-v1"
+
+
+def device_key(master: str, asset_id: str) -> str:
+    return hmac.new(master.encode(), asset_id.encode(), hashlib.sha256).hexdigest()
+
+
+def sign_body(master: str, asset_id: str, body: str) -> str:
+    mac = hmac.new(device_key(master, asset_id).encode(), body.encode(), hashlib.sha256).digest()
+    return base64.b64encode(mac).decode()
+
+
+def make_envelope(master: str, body_obj: dict, sign_as: str | None = None) -> dict:
+    """Signed envelope for body_obj. sign_as = asset whose key signs (default: body asset_id);
+    tests and attack experiments use it to simulate a stolen key from another device."""
+    body = json.dumps(body_obj, separators=(",", ":"))
+    return {"v": 2, "kid": ENVELOPE_KID, "body": body,
+            "sig": sign_body(master, sign_as or body_obj["asset_id"], body)}

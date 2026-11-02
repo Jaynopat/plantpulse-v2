@@ -1,4 +1,4 @@
-"""Generate random secrets into .env and config/nodered.env. Phase 1.
+"""Generate random secrets into .env and config/nodered.env. Phase 1 (Node-RED keys added in Phase 4).
 
 Run from the repo root:   python scripts/gen_secrets.py
 - Every secret is secrets.token_urlsafe(32) (256 bits of randomness).
@@ -53,6 +53,8 @@ ENV_KEYS: dict[str, object] = {
     "PP_MAX_SEQ_JUMP": "1000",
     # Node-RED (encrypts credentials stored in the flow file)
     "NODE_RED_CREDENTIAL_SECRET": RANDOM,
+    # Node-RED editor login (Phase 4). Only its bcrypt HASH goes to config/nodered.env.
+    "NODE_RED_ADMIN_PASSWORD": RANDOM,
 }
 
 # Node-RED gets only these (no superuser password, no model-signing key, no pp_api role).
@@ -73,13 +75,42 @@ NODERED_KEYS: dict[str, object] = {
     "PP_READONLY_USER": "pp_readonly",
     "PP_READONLY_PASSWORD": None,
     "NODE_RED_CREDENTIAL_SECRET": None,
-    # E-mail alerts: fill these in by hand (left blank on purpose).
+    "NODE_RED_ADMIN_HASH": "",     # computed: bcrypt hash of NODE_RED_ADMIN_PASSWORD (see bcrypt_hash)
+    "PP_REPLAY_FILE": (ROOT / "data" / "telemetry_replay.csv").as_posix(),
+    "PP_FALLBACK_VIBRATION": "60",
+    # Filled in by hand (left blank on purpose); kept on every re-run.
     "PP_SMTP_HOST": "",
     "PP_SMTP_PORT": "",
     "PP_SMTP_USER": "",
     "PP_SMTP_PASSWORD": "",
     "PP_ALERT_TO": "",
+    "PP_POWER_AUTOMATE_URL": "",
 }
+USER_KEYS = ("PP_SMTP_", "PP_ALERT_", "PP_POWER_AUTOMATE_")
+
+
+def bcrypt_hash(password: str) -> str | None:
+    """bcrypt hash for Node-RED adminAuth, made with the bcryptjs library that ships with Node-RED.
+    The password goes to node via stdin (not the command line, where other programs could see it).
+    Returns None if Node.js / Node-RED cannot be found (then use: node-red admin hash-pw)."""
+    import shutil
+    import subprocess
+    npm, node = shutil.which("npm"), shutil.which("node")
+    if not npm or not node:
+        return None
+    try:
+        groot = subprocess.run([npm, "root", "-g"], capture_output=True, text=True, timeout=60).stdout.strip()
+        lib = Path(groot) / "node-red" / "node_modules" / "bcryptjs"
+        if not lib.exists():
+            return None
+        script = ("let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>"
+                  "process.stdout.write(require(process.argv[1]).hashSync(s,8)))")
+        out = subprocess.run([node, "-e", script, str(lib)], input=password, capture_output=True, text=True,
+                             timeout=60)
+        h = out.stdout.strip()
+        return h if h.startswith("$2") else None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def read_env(path: Path) -> dict[str, str]:
@@ -127,16 +158,27 @@ def main() -> None:
     for key, default in NODERED_KEYS.items():
         if default is None:
             nr[key] = env[key]                        # always in sync with .env
-        elif key.startswith(("PP_SMTP_", "PP_ALERT_")):
+        elif key.startswith(USER_KEYS):
             nr[key] = old_nr.get(key, "")
         else:
             nr[key] = old_nr.get(key) or str(default)
+    hash_note = ""
+    if "NODE_RED_ADMIN_PASSWORD" in added or not nr["NODE_RED_ADMIN_HASH"]:
+        h = bcrypt_hash(env["NODE_RED_ADMIN_PASSWORD"])
+        if h:
+            nr["NODE_RED_ADMIN_HASH"] = h
+            hash_note = "  NODE_RED_ADMIN_HASH computed from NODE_RED_ADMIN_PASSWORD (bcrypt)."
+        else:
+            hash_note = ("  NOTE: could not compute NODE_RED_ADMIN_HASH automatically. Run `node-red admin hash-pw`,\n"
+                         "        enter NODE_RED_ADMIN_PASSWORD from .env, paste the hash into config/nodered.env.")
     write_env(NODERED_ENV_FILE, "PlantPulse v2 - Node-RED environment (least privilege subset)", nr)
 
     print(f"Wrote {ENV_FILE.relative_to(ROOT)} ({len(env)} keys; newly generated: {len(added)})")
     if added:
         print("  new: " + ", ".join(added))
     print(f"Wrote {NODERED_ENV_FILE.relative_to(ROOT).as_posix()} ({len(nr)} keys)")
+    if hash_note:
+        print(hash_note)
     if not all(nr[k] for k in nr if k.startswith(("PP_SMTP_", "PP_ALERT_"))):
         print("  NOTE: fill in PP_SMTP_HOST/PORT/USER/PASSWORD and PP_ALERT_TO by hand before Phase 4.")
     print("Secret values are not printed. Both files are git-ignored.")

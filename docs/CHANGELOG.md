@@ -2,6 +2,78 @@
 
 What was built in each phase, and the real test output. Phase 1 created this file.
 
+## Phase 4 - Node-RED v2 flow (2026-11-02, code + tests; live run pending Jane's manual steps)
+
+### Built
+- `nodered/functions/01..13_*.js`: reset, edge build + HMAC sign, ingest verify + replay guard (10 reason
+  codes in CLAUDE.md order), prepare /score, assemble (22 params, `msg.ui` with v1 field names, headers
+  deleted), notification, fallback (UNSCORED + vibration rule + DEGRADED notice max 1 per 10 min),
+  rejection formatting, health status, gauge feed, optional Power Automate (disabled).
+- `scripts/build_nodered_flow.py` -> `nodered/plantpulse_v2_flows.json` (43 nodes, 13 function nodes).
+  No secrets: brokers use `${PP_MQTT_HOST}`/`${PP_MQTT_PORT}`, Postgres configs use field type `env`.
+  Store SQL casts every parameter; gauge feed uses the newest prediction per machine (fixes v1's `now()` bug).
+- `nodered/settings_snippet.js`: hardened settings (adminAuth, credentialSecret, uiHost 127.0.0.1,
+  localfilesystem context); refuses to start if its secrets are missing.
+- `scripts/start-nodered.ps1`: loads only `config/nodered.env`; first run installs the v1 palette versions
+  into `nodered/userdir`.
+- `scripts/gen_secrets.py`: + `NODE_RED_ADMIN_PASSWORD` (.env) and its bcrypt hash, `PP_REPLAY_FILE`,
+  `PP_FALLBACK_VIBRATION`, `PP_POWER_AUTOMATE_URL` (nodered.env).
+- `plantpulse/security.py`: `device_key`, `sign_body`, `make_envelope` (Python twin of the edge code).
+- `tests/js_harness.js` + Node-RED tests in `test_security.py` (+14): tests load code from the generated flow.
+- `scripts/check_phase.py`: Phase 4 checks + [INFO] lines.
+
+### Decisions
+- **v1 isolation (Jane's request):** v2 runs as a SEPARATE Node-RED instance (`--userDir nodered/userdir`,
+  `--settings nodered/settings_snippet.js`). v1's `.node-red` folder (flows, settings.js, credentials) is never
+  modified; no need to merge settings or disable the v1 tab. check_phase 4 verifies v1 flows are byte-identical
+  to the Phase 0 backup.
+- E-mail: server/port come from `${PP_SMTP_HOST}`/`${PP_SMTP_PORT}`; the node's "To" is left empty so `msg.to`
+  (PP_ALERT_TO) is used. Env substitution for credential fields is not documented, so Jane types the SMTP
+  user + App Password into the node (stored encrypted with credentialSecret).
+
+### Live run issues and fixes
+- Alert e-mail 1: Gmail `535 BadCredentials` - the App Password was not valid for the account; Jane created a
+  new one (login then verified: `235 Accepted`).
+- Alert e-mail 2: the deployed e-mail node's Server field was `"${PP_SMTP_HOST} "` (trailing space, added while
+  editing). Node-RED only substitutes env variables when the field is exactly `${NAME}`, so the node tried to
+  reach a host literally called "${PP_SMTP_HOST} ". Also the saved password still had its spaces. Fixed via the
+  Node-RED admin API (backup taken, exact field, password without spaces, full deploy); verified with the node's
+  own nodemailer (`verify` OK). New check `p4_email_node` in check_phase 4 catches this in future.
+- Live result: check_phase 4 **8/8 PASS**; M015 comp2 alert opened at 2015-10-31 08:00, 22 h before the
+  real comp2 failure (2015-11-01 06:00).
+- check_phase 4 predictions check: after the full replay (8,182 predictions) the query failed with TimescaleDB
+  `subplan "SubPlan 1" was not initialized` (parallel workers + a sub-query inside `FILTER`). Rewrote the check
+  query with a `LATERAL` join; same conditions checked, data unchanged.
+- Full replay result: check_phase 4 **8/8 PASS** - 8,195 telemetry rows (OK 8,180 / BAD 13 / SUSPECT 2),
+  8,182 predictions all with model 20261102-005351-v2, msg_id and 38 features; 14 alerts opened (all closed);
+  0 rejected MQTT messages; technician feedback confirm=2 (from the e-mail links).
+- Dashboard: `nodered/dashboard_widgets_v2.json` = Jane's 4 v1 Dashboard 2.0 widgets copied (v1 read only,
+  unchanged) + "to chart"/"to risk" functions + an "Open alerts" table. Changes vs v1: tables use `replace`
+  (the 5 s feed re-sends the whole table; `append` would grow forever) and the gauge shows fleet max risk 0..1,
+  coloured at the production thresholds (yellow from 0.055 = lowest warning, red from 0.09 = highest critical).
+  Layout made full width (group 12 of 12 columns): gauge + open alerts / latest table / two charts side by side.
+- Fail-safe test 1: replay had already finished, so no readings reached the fallback (0 UNSCORED). Repeated
+  with uvicorn stopped DURING the replay: 371 readings stored UNSCORED (`API_UNAVAILABLE_ECONNREFUSED`) in a
+  75 s outage, exactly one DEGRADED e-mail - fallback works.
+- **Bug found by the fail-safe test:** after uvicorn restarted, every reading (481) was BAD `OUT_OF_ORDER`.
+  Warm start took each machine's newest event_time from the WHOLE telemetry table, which still holds earlier
+  replays (up to 2016-01-01), so the live replay (2015-10) looked out of order. Fix (approved by Jane):
+  `Database.recent_telemetry` only uses accepted (OK/SUSPECT) readings stored since the last `/admin/reset`
+  (from audit_log). **Spec change:** pp_api gets SELECT on audit_log (read only, `002_roles.sh` + live GRANT).
+  New check `p4_resume` (no OUT_OF_ORDER in the current replay; warm start not ahead of it).
+  After the fix: pytest 80 passed; check_phase 4 `p4_resume` correctly FAILS on the broken run (3,109
+  OUT_OF_ORDER) until the fail-safe test is repeated with the fixed API.
+- Fail-safe test repeated with the fix: 133 readings UNSCORED during a 27 s outage, one DEGRADED e-mail;
+  after restart warm start loaded this replay only, first reading per machine SUSPECT `GAP` (5), then normal
+  scoring, 0 OUT_OF_ORDER. **check_phase 4: 9/9 PASS. check_phase 3: 8/8 PASS. pytest: 80 passed.**
+- Note for the report: in the production model critical == warning for every component (the val precision
+  >= 0.8 rule picked the warning threshold itself), so nearly every alert is CRITICAL.
+
+### Test results
+- `python -m pytest` -> **80 passed** in 34 s (22 in test_security.py incl. 14 Node-RED tests).
+- `check_phase.py 4` before starting Node-RED: flow file, SQL pre-flight (as pp_ingest / pp_readonly),
+  v1 untouched, local-only -> PASS; editor login / telemetry / predictions -> pending the live run.
+
 ## Phase 3 - The secured decision service (2026-11-02)
 
 ### Built

@@ -9,6 +9,9 @@ config/nodered.env
 certs/
 broker/certs/
 
+# --- Separate v2 Node-RED instance (flows with encrypted credentials, context, node_modules) ---
+nodered/userdir/
+
 # --- Data and trained models (large, reproducible from code) ---
 data/
 models/

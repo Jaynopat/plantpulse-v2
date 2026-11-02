@@ -4,7 +4,7 @@ Rules (CLAUDE.md section 6):
 - autocommit, SET TIME ZONE 'UTC';
 - NEVER crash the service on a database error: log it, drop the connection, and try to
   reconnect on the next call. Scoring keeps working while the database is down.
-pp_api can read reference data (not failures), telemetry, predictions and alerts, and write
+pp_api can read reference data (not failures), telemetry, predictions, alerts and audit_log, and write
 alerts, alert_feedback, audit_log and drift_metrics - nothing else (db/init/002_roles.sh).
 """
 
@@ -72,13 +72,18 @@ class Database:
 
     def recent_telemetry(self, hours: int) -> list[tuple]:
         """Accepted readings from the last `hours` before each machine's NEWEST reading
-        (the replay clock is 2015, so 'recent' cannot mean now())."""
+        (the replay clock is 2015, so 'recent' cannot mean now()).
+        Only readings stored since the last /admin/reset count: each reset starts a new replay of
+        the same 2015 period, so rows from earlier replays would otherwise look 'newer' than the
+        live data and every new reading would be rejected as OUT_OF_ORDER."""
         rows = self.run(
+            "WITH session AS (SELECT * FROM telemetry WHERE data_quality IN ('OK', 'SUSPECT') AND ingested_at >= "
+            "  COALESCE((SELECT max(at) FROM audit_log WHERE action = 'reset'), '-infinity'::timestamptz)) "
             "SELECT t.machine_id, t.event_time, t.msg_id, t.volt, t.rotate, t.pressure, t.vibration "
-            "FROM telemetry t JOIN (SELECT machine_id, max(event_time) AS newest FROM telemetry "
+            "FROM session t JOIN (SELECT machine_id, max(event_time) AS newest FROM session "
             "GROUP BY machine_id) m USING (machine_id) "
             "WHERE t.event_time > m.newest - make_interval(hours => %s) "
-            "AND t.data_quality IN ('OK', 'SUSPECT') ORDER BY t.machine_id, t.event_time", (int(hours),), fetch=True)
+            "ORDER BY t.machine_id, t.event_time", (int(hours),), fetch=True)
         return rows or []
 
     def open_alerts(self) -> list[Alert]:

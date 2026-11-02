@@ -1,0 +1,363 @@
+[
+  {
+    "id": "pp2_c_ui",
+    "type": "comment",
+    "z": "pp2_tab",
+    "x": 1360,
+    "y": 80,
+    "wires": [],
+    "name": "DASHBOARD (copied from v1): wire Assemble out1 -> to chart / to risk",
+    "info": "Phase 4. Jane's v1 Dashboard 2.0 widgets, copied unchanged except: tables use 'replace' (the feed re-sends the whole table every 5 s) and the gauge shows fleet max risk 0..1 with colours at the production model's thresholds."
+  },
+  {
+    "id": "pp2_ui_base",
+    "type": "ui-base",
+    "name": "My Dashboard",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "default",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 1,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "pp2_ui_theme",
+    "type": "ui-theme",
+    "name": "Default Theme",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0094CE",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "4px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "pp2_ui_page",
+    "type": "ui-page",
+    "name": "Page 1",
+    "ui": "pp2_ui_base",
+    "path": "/page1",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "pp2_ui_theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "pp2_ui_group",
+    "type": "ui-group",
+    "name": "PlantPulse Dashboard",
+    "page": "pp2_ui_page",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "pp2_fn_ui_vib",
+    "type": "function",
+    "z": "pp2_tab",
+    "name": "to chart",
+    "outputs": 1,
+    "func": "msg.topic = \"m\" + msg.ui.machine_id;   // one line per machine\nmsg.payload = msg.ui.vibration;\nreturn msg;",
+    "x": 1320,
+    "y": 120,
+    "wires": [
+      [
+        "pp2_ui_chart_vib"
+      ]
+    ]
+  },
+  {
+    "id": "pp2_fn_ui_risk",
+    "type": "function",
+    "z": "pp2_tab",
+    "name": "to risk",
+    "outputs": 1,
+    "func": "msg.topic = \"m\" + msg.ui.machine_id;\nmsg.payload = msg.ui.risk;\nreturn msg;",
+    "x": 1320,
+    "y": 160,
+    "wires": [
+      [
+        "pp2_ui_chart_risk"
+      ]
+    ]
+  },
+  {
+    "id": "pp2_ui_chart_vib",
+    "type": "ui-chart",
+    "z": "pp2_tab",
+    "group": "pp2_ui_group",
+    "name": "",
+    "label": "Vibration per machine",
+    "order": 4,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "",
+    "ymax": "",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": "15",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "100",
+    "colors": [
+      "#0095ff",
+      "#ff0000",
+      "#ff7f0e",
+      "#2ca02c",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 8,
+    "className": "",
+    "interpolation": "linear",
+    "x": 1540,
+    "y": 120,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "pp2_ui_chart_risk",
+    "type": "ui-chart",
+    "z": "pp2_tab",
+    "group": "pp2_ui_group",
+    "name": "",
+    "label": "Failure risk per machine",
+    "order": 5,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "",
+    "ymax": "",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": "15",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "100",
+    "colors": [
+      "#0095ff",
+      "#ff0000",
+      "#ff7f0e",
+      "#2ca02c",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 8,
+    "className": "",
+    "interpolation": "linear",
+    "x": 1540,
+    "y": 160,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "pp2_ui_table_latest",
+    "type": "ui-table",
+    "z": "pp2_tab",
+    "group": "pp2_ui_group",
+    "name": "",
+    "label": "Latest per machine",
+    "order": 3,
+    "width": 12,
+    "height": 0,
+    "maxrows": 0,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": true,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "className": "",
+    "x": 660,
+    "y": 700,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "pp2_ui_gauge",
+    "type": "ui-gauge",
+    "z": "pp2_tab",
+    "name": "",
+    "group": "pp2_ui_group",
+    "order": 1,
+    "value": "payload",
+    "valueType": "msg",
+    "width": 4,
+    "height": 4,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Fleet max risk",
+    "alwaysShowTitle": false,
+    "floatingTitlePosition": "top-left",
+    "units": "",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#5cd65c",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "0.055",
+        "color": "#ffc800",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "0.09",
+        "color": "#ea5353",
+        "text": "",
+        "textType": "label"
+      }
+    ],
+    "min": 0,
+    "max": 1,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 800,
+    "y": 760,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "pp2_ui_table_alerts",
+    "type": "ui-table",
+    "z": "pp2_tab",
+    "group": "pp2_ui_group",
+    "name": "",
+    "label": "Open alerts",
+    "order": 2,
+    "width": 8,
+    "height": 0,
+    "maxrows": 0,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": true,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "className": "",
+    "x": 640,
+    "y": 820,
+    "wires": [
+      []
+    ]
+  }
+]
