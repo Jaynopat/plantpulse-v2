@@ -1,5 +1,5 @@
-"""Security tests. Phase 2: signed model manifests.
-(Feedback tokens and Node-RED message signing tests are added in Phases 3-4.)
+"""Security tests. Phase 2: signed model manifests. Phase 3: feedback tokens.
+(Node-RED message signing tests are added in Phase 4.)
 """
 
 from __future__ import annotations
@@ -9,7 +9,8 @@ import json
 import pytest
 
 from helpers import TEST_KEY
-from plantpulse.security import ManifestError, sign_bundle, verify_bundle
+from plantpulse.security import (ManifestError, feedback_token, sign_bundle, verify_bundle,
+                                 verify_feedback_token)
 
 
 @pytest.fixture
@@ -60,3 +61,21 @@ def test_missing_manifest_is_detected(bundle):
     (bundle / "manifest.json").unlink()
     with pytest.raises(ManifestError, match="missing"):
         verify_bundle(bundle, TEST_KEY)
+
+
+# ---------------------------------------------------------------- feedback tokens (Phase 3)
+ALERT = "3f2b1c9e-0000-4000-8000-000000000001"
+
+
+def test_feedback_token_valid():
+    t = feedback_token(b"fb-key", ALERT, "confirm")
+    assert len(t) == 40 and verify_feedback_token(b"fb-key", ALERT, "confirm", t)
+
+
+def test_feedback_token_bound_to_action_alert_and_key():
+    t = feedback_token(b"fb-key", ALERT, "confirm")
+    assert not verify_feedback_token(b"fb-key", ALERT, "dismiss", t)            # can't flip the action
+    assert not verify_feedback_token(b"fb-key", ALERT.replace("1", "2"), "confirm", t)  # other alert
+    assert not verify_feedback_token(b"other-key", ALERT, "confirm", t)         # forged without key
+    assert not verify_feedback_token(b"fb-key", ALERT, "confirm", None)
+    assert not verify_feedback_token(b"fb-key", ALERT, "confirm", "")

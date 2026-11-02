@@ -2,6 +2,49 @@
 
 What was built in each phase, and the real test output. Phase 1 created this file.
 
+## Phase 3 - The secured decision service (2026-11-02)
+
+### Built
+- `plantpulse/dataquality.py`: OK/SUSPECT/BAD gate using learned limits (BAD: missing/NaN, duplicate
+  msg_id (last 500/machine), out-of-order, out of range; SUSPECT: gap > 2 h, step, stuck x6, unknown machine).
+- `plantpulse/alerting.py`: one alert per machine; open after 3 consecutive OK readings >= WARNING;
+  suppression 6 h after maintenance / 24 event-hours after dismiss; escalate (notify), update (no notify),
+  close after 3 cool readings (< 0.7 x warning, no anomaly); confirm/dismiss feedback.
+- `plantpulse/service.py`: `DecisionService` (lock; gate -> 168 h history -> shared features ->
+  calibrated risks -> severity + vibration rule layer -> top-3 drivers -> alert lifecycle -> JSON).
+- `plantpulse/db.py`: pp_api role, autocommit, UTC, never crashes (log + reconnect).
+- `api/app.py`: endpoints from CLAUDE.md section 6; `hmac.compare_digest`; token-bucket rate limit (429);
+  Pydantic `extra="forbid"`, `allow_inf_nan=False`, asset_id regex + must match machine_id; startup aborts
+  if the model manifest fails; Prometheus metrics (7); feedback GET shows a page, POST acts.
+- `plantpulse/security.py`: feedback tokens. `plantpulse/features.py`: `last_maintenance_ns`, `counts`.
+- Tests: `test_dataquality.py` (10), `test_alerting.py` (11), `test_api.py` (20), feedback-token tests (+2),
+  smoke test now streams through `DecisionService` and opens an alert (+1).
+- `scripts/check_phase.py`: Phase 3 checks (run against the live API + DB).
+
+### Decisions
+- Critical threshold: option A (spec unchanged). Since critical = warning in the production model,
+  model alerts are CRITICAL; WARNING comes from the vibration rule layer.
+- A SUSPECT reading resets the alert streak (conservative choice; spec only says it never counts).
+- The DecisionService smoke test compares with batch features over the readings the gate ACCEPTED.
+  First run failed because the synthetic data contains genuine extremes the range gate rejects
+  (the gate was right; the test's "no BAD readings" assumption was wrong). It still asserts < 1% BAD.
+
+### Test results
+- `python -m pytest` -> **66 passed** in 29 s.
+- `uvicorn api.app:app` startup log: "Model verified and loaded: 20261102-005351-v2 (signed manifest OK,
+  38 features ...)", "Reference data loaded: 100 machines, 3286 maintenance records, 3919 error records",
+  "Database: connected (role pp_api)".
+- `python scripts/check_phase.py 3` -> **8/8 PASS** (401/401; 422 x3; 200 + duplicate not scored;
+  admin 401 x4; metrics 401/401/200; feedback 403/403; audit_log startup entry).
+- Re-check: phase 1 16/16 PASS, phase 2 8/8 PASS.
+
+### Finding for the report
+- The learned range (0.1-99.9th percentile + 10%) labels 0.115% of all real readings BAD, but 0.8% of
+  readings in the 24 h before a failure (142 of 17,201): genuine pre-failure extremes are 7x more likely
+  to be rejected. 13 of the 8,195 replay rows will be BAD. A BAD reading is skipped (not scored, does not
+  break an alert streak), so the effect on alerts is small - but it is a real security-vs-sensitivity
+  trade-off worth discussing.
+
 ## Phase 2 - The v2 model (2026-11-02)
 
 ### Built

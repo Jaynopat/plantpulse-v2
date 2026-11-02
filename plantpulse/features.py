@@ -146,6 +146,23 @@ class RefData:
             out[f"hours_since_{c}"] = np.where(idx >= 0, hours, spec.hours_since_cap)
         return out
 
+    def last_maintenance_ns(self, machine_id: int, t_ns: int) -> int | None:
+        """Most recent maintenance (any component) at or before t, or None. Used for alert
+        suppression (Phase 3), not as a model feature."""
+        latest = None
+        for (mid, _), arr in self._maint.items():
+            if mid == int(machine_id):
+                i = np.searchsorted(arr, t_ns, side="right") - 1
+                if i >= 0 and (latest is None or arr[i] > latest):
+                    latest = int(arr[i])
+        return latest
+
+    def counts(self) -> dict[str, int]:
+        """How much reference data is loaded (shown by GET /ready)."""
+        return {"machines": len(self.machines),
+                "maintenance": int(sum(len(a) for a in self._maint.values())),
+                "errors": int(sum(len(a) for a in self._errors.values()))}
+
     def static_features(self, machine_id: int, spec: FeatureSpec) -> dict[str, float]:
         """Age + one-hot machine model. Unknown machine: age NaN, all one-hots 0."""
         model, age = self.machines.get(int(machine_id), (None, float("nan")))

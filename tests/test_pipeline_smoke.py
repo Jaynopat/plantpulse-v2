@@ -1,6 +1,6 @@
 """End-to-end smoke test (needs LightGBM): train tiny model -> signed bundle -> streaming scoring
-reproduces batch calibrated probabilities; tampering refused; registry/promotion rules. Phase 2.
-(The DecisionService + alert-opening part of this test is added in Phase 3.)
+reproduces batch calibrated probabilities; tampering refused; registry/promotion rules (Phase 2).
+DecisionService streams one machine, reproduces batch probabilities and opens an alert (Phase 3).
 """
 
 from __future__ import annotations
@@ -57,6 +57,44 @@ def test_streaming_reproduces_batch_probabilities(trained, telemetry, synth_dir)
     for c in bundle.components:
         np.testing.assert_allclose(p_stream[c], p_batch[c], atol=2e-4, err_msg=c)
         assert 0.0 <= p_stream[c].min() and p_stream[c].max() <= 1.0
+
+
+def test_decision_service_streams_machine_and_opens_alert(trained, telemetry, synth_dir, cfg):
+    """The full live path (gate -> history -> shared features -> model -> severity -> alerts)
+    gives the same calibrated probabilities as batch scoring, and opens an alert."""
+    from plantpulse.service import DecisionService
+
+    bundle = ModelBundle.load(trained.dir, TEST_KEY)
+    spec = bundle.feature_spec()
+    ref = RefData.from_pdm_csv(synth_dir)
+    svc = DecisionService(bundle, ref, cfg, b"feedback-key", "http://test")
+    tel_m = telemetry[telemetry["machineID"] == 3].sort_values("datetime")
+
+    outs = [svc.score({"asset_id": "M003", "machine_id": 3, "msg_id": f"M003-{i}", "event_time": r.datetime,
+                       "values": {"volt": r.volt, "rotate": r.rotate, "pressure": r.pressure,
+                                  "vibration": r.vibration}})
+            for i, r in enumerate(tel_m.itertuples(index=False))]
+    # The gate drops BAD readings by design (genuine extremes beyond the learned 0.1-99.9th percentile
+    # range +10%), so compare with batch features over the SAME accepted readings.
+    scored = np.array([o["scored"] for o in outs])
+    assert scored.mean() > 0.99, f"{(~scored).sum()} of {len(outs)} readings labelled BAD"
+    outs = [o for o in outs if o["scored"]]
+    tel_m = tel_m[scored]
+
+    batch = batch_features(tel_m, ref, spec)
+    test_rows = to_ns(batch["datetime"]) >= to_ns([cfg["data"]["val_end"]])[0]
+    p_batch = bundle.predict(batch[spec.columns()].to_numpy()[test_rows])
+    test_outs = [o for o, keep in zip(outs, test_rows) if keep]
+    for c in bundle.components:
+        p_stream = np.array([o["risk"][c] for o in test_outs])         # rounded to 4 decimals in the API JSON
+        np.testing.assert_allclose(p_stream, p_batch[c], atol=2e-4, err_msg=c)
+
+    actions = [o["alert"]["action"] for o in outs if o["alert"]]
+    assert "open" in actions
+    opened = next(o for o in outs if o["alert"] and o["alert"]["action"] == "open")
+    assert opened["alert"]["notify"] is True and opened["alert"]["confirm_url"].startswith("http://test/feedback/")
+    assert opened["top_drivers"] and opened["severity"] in ("WARNING", "CRITICAL")
+    json.dumps(outs)                                                     # everything JSON-serialisable
 
 
 def test_tampered_model_refuses_to_load(trained, tmp_path):

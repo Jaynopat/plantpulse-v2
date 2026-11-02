@@ -1,4 +1,5 @@
-"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-2 (later phases add checks).
+"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-3 (later phases add checks).
+Phase 3 needs the API running:  uvicorn api.app:app --host 127.0.0.1 --port 8000
 
 Run from the repo root:   python scripts/check_phase.py 1
 Prints one PASS/FAIL line per check and exits with code 1 if anything failed.
@@ -340,12 +341,138 @@ def p2_replay():
     return f"{len(df)} rows, machines {sorted(df['machineID'].unique().tolist())}, from {first:%Y-%m-%d %H:%M}"
 
 
+# =========================================================================== Phase 3
+API = "http://127.0.0.1:8000"
+
+
+def http(method: str, path: str, body: dict | None = None, headers: dict | None = None,
+         form: dict | None = None) -> tuple[int, str]:
+    """Call the running API. Returns (status code, response text) - 4xx/5xx included."""
+    import json
+    import urllib.error
+    import urllib.parse
+    data, hdrs = None, dict(headers or {})
+    if body is not None:
+        data, hdrs["Content-Type"] = json.dumps(body).encode(), "application/json"
+    elif form is not None:
+        data, hdrs["Content-Type"] = urllib.parse.urlencode(form).encode(), "application/x-www-form-urlencoded"
+    req = urllib.request.Request(API + path, data=data, headers=hdrs, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:  # nosec B310 - fixed local URL
+            return r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode()
+
+
+def _key(name: str) -> str:
+    from plantpulse.config import get_secret
+    return get_secret(name)
+
+
+def _reading(msg_id: str, **change) -> dict:
+    body = {"asset_id": "M001", "machine_id": 1, "msg_id": msg_id, "event_time": "2015-11-01T06:00:00",
+            "values": {"volt": 170.0, "rotate": 450.0, "pressure": 100.0, "vibration": 40.0}}
+    body.update(change)
+    return body
+
+
+@check("API /health and /ready answer; production model and reference data loaded")
+def p3_ready():
+    import json
+    code, text = http("GET", "/health")
+    assert code == 200, f"/health HTTP {code} - is uvicorn running?"
+    r = json.loads(http("GET", "/ready")[1])
+    from plantpulse.model import load_registry
+    prod = load_registry(MODELS)["production"]
+    assert r["model_version"] == prod, f"serving {r['model_version']}, production is {prod}"
+    assert r["reference_data"]["machines"] > 0, "no reference data (database down at startup?)"
+    assert r["db"] is True, "API cannot reach the database"
+    return f"model {r['model_version']}, {r['reference_data']['machines']} machines, db connected"
+
+
+@check("POST /score without / with a wrong X-API-Key -> 401")
+def p3_401():
+    a = http("POST", "/score", _reading("chk-401"))[0]
+    b = http("POST", "/score", _reading("chk-401"), {"X-API-Key": "wrong"})[0]
+    assert a == 401 and b == 401, f"got {a}, {b}"
+    return "401, 401"
+
+
+@check("bad input -> 422 (extra field, bad asset_id, missing field)")
+def p3_422():
+    h = {"X-API-Key": _key("PP_API_KEY")}
+    extra = _reading("chk-422a", injected="x")
+    bad_asset = _reading("chk-422b", asset_id="M001;DROP TABLE")
+    missing = _reading("chk-422c")
+    del missing["values"]["vibration"]
+    codes = [http("POST", "/score", b, h)[0] for b in (extra, bad_asset, missing)]
+    assert codes == [422, 422, 422], f"got {codes}"
+    return "422, 422, 422"
+
+
+@check("valid reading -> 200 with production model_version; duplicate msg_id not scored")
+def p3_200():
+    import json
+    from plantpulse.model import load_registry
+    admin = {"X-Admin-Key": _key("PP_ADMIN_KEY")}
+    h = {"X-API-Key": _key("PP_API_KEY")}
+    assert http("POST", "/admin/reset", headers=admin)[0] == 200
+    code, text = http("POST", "/score", _reading("chk-200"), h)
+    assert code == 200, f"HTTP {code}: {text[:200]}"
+    out = json.loads(text)
+    assert out["model_version"] == load_registry(MODELS)["production"]
+    assert out["scored"] is True and len(out["features"]) > 0
+    dup = json.loads(http("POST", "/score", _reading("chk-200", event_time="2015-11-01T07:00:00"), h)[1])
+    assert dup["scored"] is False and "DUPLICATE_MSG_ID" in dup["data_quality"]["flags"], dup["data_quality"]
+    return (f"200, {out['model_version']}, quality {out['data_quality']['status']}, "
+            f"risk {out['failure_risk']}, severity {out['severity']}; duplicate -> {dup['data_quality']['flags']}")
+
+
+@check("admin endpoints need X-Admin-Key (API key is not enough)")
+def p3_admin():
+    codes = [http("POST", p, headers=h)[0] for p in ("/admin/reset", "/admin/reload-model")
+             for h in ({}, {"X-Admin-Key": _key("PP_API_KEY")})]
+    assert codes == [401] * 4, f"got {codes}"
+    return "401 x 4"
+
+
+@check("/metrics needs the bearer token")
+def p3_metrics():
+    a = http("GET", "/metrics")[0]
+    b = http("GET", "/metrics", headers={"Authorization": "Bearer wrong"})[0]
+    code, text = http("GET", "/metrics", headers={"Authorization": f"Bearer {_key('PP_METRICS_TOKEN')}"})
+    assert (a, b, code) == (401, 401, 200), f"got {a}, {b}, {code}"
+    assert "pp_model_info" in text and "pp_scored_total" in text
+    return "401, 401, 200 with pp_* metrics"
+
+
+@check("feedback links with a bad token are refused (GET and POST)")
+def p3_feedback():
+    fake = "00000000-0000-4000-8000-000000000000"
+    a = http("GET", f"/feedback/{fake}?action=confirm&token=bad")[0]
+    b = http("POST", "/feedback", form={"alert_id": fake, "action": "dismiss", "token": "bad"})[0]
+    assert (a, b) == (403, 403), f"got {a}, {b}"
+    return "403, 403"
+
+
+@check("startup recorded in audit_log; state reset for Phase 4")
+def p3_audit():
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT count(*), max(at) FROM audit_log WHERE action = 'startup'")
+        n, at = cur.fetchone()
+    conn.close()
+    assert n > 0, "no startup entry in audit_log"
+    assert http("POST", "/admin/reset", headers={"X-Admin-Key": _key("PP_ADMIN_KEY")})[0] == 200
+    return f"{n} startup entr{'y' if n == 1 else 'ies'}, latest {at:%Y-%m-%d %H:%M:%S %Z}"
+
+
 PHASES = {
     1: [p1_env, p1_nodered_env, p1_gitignore, p1_ports_local, p1_tables, p1_hypertables,
         p1_roles_login, p1_public, p1_ingest_no_alerts, p1_ingest_insert, p1_api_no_failures,
         p1_api_no_delete, p1_readonly_no_insert, p1_reference_counts, p1_grafana, p1_mqtt],
     2: [p2_production, p2_three_runs, p2_all_verify, p2_no_pickle, p2_tamper, p2_metadata,
         p2_maintenance_metrics, p2_replay],
+    3: [p3_ready, p3_401, p3_422, p3_200, p3_admin, p3_metrics, p3_feedback, p3_audit],
 }
 
 

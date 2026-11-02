@@ -28,6 +28,29 @@ Or open `.env` in VS Code and copy the text after the `=` on that line.
 | TimescaleDB (API) | 1 | same | `pp_api` | `PP_API_PASSWORD` | Decision service (Phase 3) |
 | TimescaleDB (read-only) | 1 | same | `pp_readonly` | `PP_READONLY_PASSWORD` | Grafana + dashboard feeds; safe for browsing data |
 | **HiveMQ** (MQTT broker) | 1 | `127.0.0.1:1883` | none | none | No auth yet; TLS on 8883 + users from Phase 5 |
+| **Decision service API** (docs page) | 3 | http://localhost:8000/docs | none | none (viewing the docs is open) | Interactive API documentation |
+| API: scoring + open alerts | 3 | `POST /score`, `GET /alerts/open` | header `X-API-Key` | `PP_API_KEY` | Node-RED uses this |
+| API: admin | 3 | `POST /admin/reset`, `POST /admin/reload-model` | header `X-Admin-Key` | `PP_ADMIN_KEY` | API key does NOT work here |
+| API: metrics | 3 | http://localhost:8000/metrics | header `Authorization: Bearer <token>` | `PP_METRICS_TOKEN` | Prometheus (Phase 6) |
+| API: health / ready | 3 | http://localhost:8000/health, http://localhost:8000/ready | none | none | Open on purpose (monitoring) |
+| API: feedback links | 3 | `/feedback/<alert_id>?action=...&token=...` | signed link in the alert e-mail | signed with `PP_FEEDBACK_KEY` | The link only shows a page; the button confirms |
+
+**Start the API** (keep this terminal open while Node-RED runs):
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+uvicorn api.app:app --host 127.0.0.1 --port 8000
+```
+
+**Try a protected endpoint from PowerShell** (reads the key from `.env` without printing it):
+
+```powershell
+$k = (Select-String -Path .env -Pattern '^PP_API_KEY=(.*)$').Matches[0].Groups[1].Value
+Invoke-RestMethod http://127.0.0.1:8000/alerts/open -Headers @{"X-API-Key" = $k}
+```
+
+To try `/score` on the `/docs` page, the page needs the key: it is easier to use the PowerShell
+example above or `python scripts/check_phase.py 3`.
 
 **Phase 2 (no new logins):** model files are signed with `PP_MODEL_SIGNING_KEY` from `.env`.
 Without it, `python -m ml.train_v2`, `ml.promote` and `scripts/verify_model.py` stop with a clear
@@ -40,7 +63,6 @@ above, user `pp_readonly`, password from `PP_READONLY_PASSWORD`.
 
 | Service | Phase | Link / host | Credential |
 |---|---|---|---|
-| Decision service (FastAPI) | 3 | http://127.0.0.1:8000 | header `X-API-Key` = `PP_API_KEY`; admin `X-Admin-Key` = `PP_ADMIN_KEY` |
 | Node-RED editor + Dashboard | 4 | http://localhost:1880 | set in Phase 4 |
 | HiveMQ TLS + users `edge-gw`, `ingest` | 5 | `127.0.0.1:8883` | set in Phase 5 |
 | Prometheus | 6 | set in Phase 6 | set in Phase 6 |

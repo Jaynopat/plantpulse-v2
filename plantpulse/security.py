@@ -1,4 +1,4 @@
-"""Security helpers: signed model manifests. Phase 2 (feedback tokens / message signing: Phases 3-4).
+"""Security helpers: signed model manifests (Phase 2), feedback tokens (Phase 3).
 
 Why: v1 loaded its model with joblib (pickle), and loading a pickle can run arbitrary code.
 v2 stores models as plain-text LightGBM files plus JSON, and every file in a model folder is
@@ -76,3 +76,14 @@ def verify_bundle(bundle_dir: str | Path, key: bytes) -> tuple[dict[str, bytes],
             raise ManifestError(f"{name} has been modified (SHA-256 does not match the manifest)")
         verified[name] = data
     return verified, manifest
+
+
+# ------------------------------------------------------------------------------- feedback links
+# The confirm/dismiss links in alert e-mails carry token = HMAC(PP_FEEDBACK_KEY, "alert_id:action")[:40].
+# Nobody can forge a link for another alert or flip confirm<->dismiss without the key.
+def feedback_token(key: bytes, alert_id: str, action: str) -> str:
+    return hmac.new(key, f"{alert_id}:{action}".encode(), hashlib.sha256).hexdigest()[:40]
+
+
+def verify_feedback_token(key: bytes, alert_id: str, action: str, token: str | None) -> bool:
+    return hmac.compare_digest(feedback_token(key, alert_id, action), str(token or ""))
