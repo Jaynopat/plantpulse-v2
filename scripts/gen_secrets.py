@@ -1,4 +1,4 @@
-"""Generate random secrets into .env and config/nodered.env. Phase 1 (Node-RED keys Phase 4, broker Phase 5).
+"""Generate random secrets into .env and config/nodered.env. Phase 1 (Node-RED Phase 4, broker 5, Prometheus 6).
 
 Run from the repo root:   python scripts/gen_secrets.py
 - Every secret is secrets.token_urlsafe(32) (256 bits of randomness).
@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ENV_FILE = ROOT / ".env"
 NODERED_ENV_FILE = ROOT / "config" / "nodered.env"
+METRICS_TOKEN_FILE = ROOT / "monitoring" / "metrics_token"   # Prometheus reads its bearer token from a file
 
 RANDOM = object()      # marker: "generate a random value for this key"
 RANDOM_HEX = object()  # random hex (MQTT passwords: never start with "-", which the HiveMQ
@@ -190,6 +191,9 @@ def main() -> None:
                          "        enter NODE_RED_ADMIN_PASSWORD from .env, paste the hash into config/nodered.env.")
     write_env(NODERED_ENV_FILE, "PlantPulse v2 - Node-RED environment (least privilege subset)", nr)
 
+    METRICS_TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    METRICS_TOKEN_FILE.write_text(env["PP_METRICS_TOKEN"], encoding="utf-8")
+
     print(f"Wrote {ENV_FILE.relative_to(ROOT)} ({len(env)} keys; newly generated: {len(added)})")
     if added:
         print("  new: " + ", ".join(added))
@@ -198,7 +202,8 @@ def main() -> None:
         print(hash_note)
     if not all(nr[k] for k in nr if k.startswith(("PP_SMTP_", "PP_ALERT_"))):
         print("  NOTE: fill in PP_SMTP_HOST/PORT/USER/PASSWORD and PP_ALERT_TO by hand before Phase 4.")
-    print("Secret values are not printed. Both files are git-ignored.")
+    print(f"Wrote {METRICS_TOKEN_FILE.relative_to(ROOT).as_posix()} (PP_METRICS_TOKEN for Prometheus)")
+    print("Secret values are not printed. All three files are git-ignored.")
 
 
 if __name__ == "__main__":

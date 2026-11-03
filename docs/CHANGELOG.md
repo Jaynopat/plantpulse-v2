@@ -1,5 +1,51 @@
 # PlantPulse v2 - Changelog
 
+## Phase 6 - Monitoring, drift, CI (2026-11-02). MLflow: skipped (optional; Jane's decision)
+
+### Built
+- `grafana/provisioning/`: TimescaleDB datasource as `pp_readonly` (password from container env) +
+  Prometheus; dashboards provider -> folder "PlantPulse". Empty `plugins/`, `alerting/` keep the log clean.
+- `grafana/dashboards/plantpulse_v2.json` (uid pp2-main, UTC, fixed range 2015-10-25 .. 2016-01-01):
+  stats (failures warned, alerts, machine-hours, rejected), failure risk + vibration per machine, "Did we warn
+  in time?", alerts, data quality, rejected messages (by reason + latest), technician feedback, feature drift,
+  and a Prometheus "Service health" row (last 1 h of real time: up, model version, scoring rate, p95, rejections).
+- "Did we warn in time?": one row per real failure of the replayed machines in the TEST period (after the
+  168 h warm-up); WARNED = an alert for the same machine + component was open in the 24 h before the failure
+  (label horizon); lead_hours; `machine_alert_was_for` shows another component's alert on the same machine.
+- `docker-compose.yml`: Grafana provisioning mounts; `prometheus` (v2.54.1) under profile `monitoring`,
+  127.0.0.1:9090. `monitoring/prometheus.yml` scrapes `host.docker.internal:8000/metrics` with
+  `credentials_file` (git-ignored `monitoring/metrics_token`, written by gen_secrets.py). Tested: a container
+  reaches the 127.0.0.1-only API this way, so uvicorn does NOT need `--host 0.0.0.0` (that would expose it).
+- `scripts/drift_report.py`: PSI per feature (same bin rule as training) of the production model's live
+  features (one row per machine-hour) vs the validation reference; writes drift_metrics as pp_api.
+  Bug found by check_phase 6 and fixed: autocommit gave every row its own now(); one run now shares one timestamp.
+- `.github/workflows/ci.yml`: secret check (no secret/generated files tracked, no private key, no real
+  secret values), pytest (Python 3.12 + Node 20), bandit (-ll), pip-audit. `contents: read` only.
+- bandit: 3 false positives marked `# nosec B608` with the reason (constant table names, values parametrised);
+  PKCS#12 SHA1 MAC marked `# nosec B303` (Java compatibility, CLAUDE.md s.7).
+- `scripts/check_phase.py`: Phase 6 checks (datasources + health, dashboard + panels, every SQL panel run
+  THROUGH Grafana, Prometheus target UP + model version, drift rows for all features, CI file + its secret
+  step run locally, broker still TLS-only).
+
+### Test results
+- **check_phase 6: 7/7 PASS.** Grafana: 13 SQL panels OK. **Did we warn in time: 13 of 15 failures
+  warned, lead time 21-22 h each**; the 2 MISSED (M015 comp4 2015-11-01, M013 comp1 2015-12-22) failed at
+  the same moment as another component on the same machine whose alert was open (comp2) - limitation of
+  one open alert per machine. Prometheus target up, pp_model_info = 20261102-005351-v2.
+- Drift (8,182 live machine-hours): sensor/error features OK=28, WARN=1 (pressure_mean_168h PSI 0.141),
+  DRIFT=0; machine-level features (age, is_model*, hours_since_*) DRIFT because 5 of 100 machines are replayed.
+- Regression: pytest 80 passed; check_phase 1 16/16, 5 8/8.
+- **pip-audit found 15 known vulnerabilities in 4 pinned packages** (lightgbm 4.5.0 RCE via malicious model
+  file CVE-2024-43598; python-dotenv 1.0.1; cryptography 44.0.2 x6 incl. bundled OpenSSL; starlette 0.37.2 x7
+  via fastapi 0.111.1, e.g. CVE-2024-47874 form DoS, Host-header URL injection). **Jane chose to upgrade.**
+  New pins = lowest fixed releases at least 2 weeks old: lightgbm 4.6.0, python-dotenv 1.2.4, cryptography
+  50.0.2, fastapi 0.146.0 + starlette 1.9.0 (first fastapi released after the starlette fix; 0.133 has no
+  upper bound but predates starlette 1.x). Departs from CLAUDE.md s.3 versions on purpose (security).
+  After upgrade: `pip check` OK; **pip-audit: No known vulnerabilities found**; pytest 80 passed.
+  Model compatibility: production model (trained with LightGBM 4.5.0) re-scored 3,000 stored predictions under
+  4.6.0: 97.4% identical (< 1e-6), max difference 0.000046 (stored features are rounded) - no retraining needed.
+  Live API restarted on the new versions: **check_phase 3: 8/8 PASS, check_phase 6: 7/7 PASS.**
+
 ## Phase 5 - Secured broker: TLS + MQTT users + topic permissions (2026-11-02)
 
 ### Built

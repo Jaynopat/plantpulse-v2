@@ -60,12 +60,35 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - pp2_grafana_data:/var/lib/grafana
+      # Phase 6: datasources + dashboard are provisioned from files (read-only, version-controlled)
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
       timescaledb:
         condition: service_healthy
+    restart: unless-stopped
+
+  # Phase 6 (optional profile): docker compose --profile monitoring up -d
+  # Scrapes the decision service's /metrics (bearer token from a git-ignored file written by
+  # scripts/gen_secrets.py). host.docker.internal reaches the API on the host even though uvicorn
+  # listens on 127.0.0.1 only, so the API does NOT need to be opened to the network.
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: pp2-prometheus
+    profiles: ["monitoring"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/metrics_token:/etc/prometheus/metrics_token:ro
+      - pp2_prometheus_data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # built in on Docker Desktop; needed on Linux
     restart: unless-stopped
 
 volumes:
   pp2_hivemq_data:
   pp2_tsdata:
   pp2_grafana_data:
+  pp2_prometheus_data:

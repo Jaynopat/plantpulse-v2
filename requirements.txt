@@ -1,15 +1,20 @@
 # PlantPulse v2 runtime dependencies (Python 3.11 / 3.12). Phase 1.
 # Exact pins so the results in the report can be reproduced.
+# Phase 6 security update (pip-audit found 15 known vulnerabilities in the original pins; Jane chose to
+# upgrade): lightgbm 4.5.0 -> 4.6.0, python-dotenv 1.0.1 -> 1.2.4, fastapi 0.111.1 -> 0.146.0 (+ starlette
+# pinned to 1.9.0), cryptography 44.0.2 -> 50.0.2. Lowest fixed releases that are at least two weeks old;
+# see docs/CHANGELOG.md. This deliberately departs from the version list in CLAUDE.md section 3.
 pandas==2.2.3
 numpy==1.26.4
 scikit-learn==1.5.2
-lightgbm==4.5.0
+lightgbm==4.6.0
 pyyaml==6.0.2
-python-dotenv==1.0.1
+python-dotenv==1.2.4
 psycopg2-binary==2.9.10
-fastapi==0.111.1
+fastapi==0.146.0
+starlette==1.9.0        # pinned explicitly: the fixes are in starlette
 uvicorn==0.30.6
 prometheus-client==0.21.0
 paho-mqtt==1.6.1
-cryptography==44.0.2
+cryptography==50.0.2
 matplotlib==3.9.2

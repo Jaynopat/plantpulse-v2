@@ -59,12 +59,12 @@ def main() -> None:
                 cur.execute("SET TIME ZONE 'UTC'")
                 cur.execute("TRUNCATE failures, errors, maintenance, machines")
                 for table, (_, _, db_cols) in TABLES.items():
-                    sql = f"INSERT INTO {table} ({', '.join(db_cols)}) VALUES %s"  # names are constants above
+                    sql = f"INSERT INTO {table} ({', '.join(db_cols)}) VALUES %s"  # nosec B608 - names are constants above
                     execute_values(cur, sql, rows[table], page_size=1000)
         with conn.cursor() as cur:
             print("Reference data loaded:")
             for table in TABLES:
-                cur.execute(f"SELECT count(*), min(machine_id), max(machine_id) FROM {table}")
+                cur.execute(f"SELECT count(*), min(machine_id), max(machine_id) FROM {table}")  # nosec B608 - constant
                 n, lo, hi = cur.fetchone()
                 print(f"  {table:<12} {n:>6} rows  (machines {lo}-{hi})")
             cur.execute("SELECT min(event_time), max(event_time) FROM failures")

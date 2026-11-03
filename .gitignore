@@ -12,6 +12,8 @@ broker/certs/
 # (third-party jar + generated password hashes) - re-create with scripts/gen_certs.py
 broker/conf/
 broker/extensions/
+# Phase 6: Prometheus bearer token file (copy of PP_METRICS_TOKEN, written by gen_secrets.py)
+monitoring/metrics_token
 
 # --- Separate v2 Node-RED instance (flows with encrypted credentials, context, node_modules) ---
 nodered/userdir/

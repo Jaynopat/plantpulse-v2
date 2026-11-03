@@ -1,0 +1,53 @@
+# PlantPulse v2 - Phase 6 - continuous integration (CLAUDE.md section 7: "CI with pip-audit, bandit,
+# secret check"). Runs on every push / pull request on GitHub. No secrets are needed: the tests use
+# synthetic data (tests/conftest.py) and never touch Docker, the database or real keys.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read          # least privilege: the workflow can only read the repository
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secret check (no secret files tracked, no private keys or real passwords committed)
+        run: |
+          set -eu
+          bad=$(git ls-files | grep -E '(^|/)\.env$|(^|/)nodered\.env$|\.(key|p12|pem|jks)$|^broker/(certs|conf|extensions)/|^monitoring/metrics_token$|^nodered/userdir/|^(data|models)/' || true)
+          if [ -n "$bad" ]; then echo "Secret / generated files are tracked by git:"; echo "$bad"; exit 1; fi
+          if git grep -nE -e '-----BEGIN ([A-Z]+ )?PRIVATE KEY-----' -- . ':!.github/workflows/ci.yml'; then
+            echo "A private key is committed"; exit 1
+          fi
+          if git grep -nE -e '^[A-Z0-9_]*(PASSWORD|SECRET|_KEY|TOKEN|MASTER)=[A-Za-z0-9_-]{16,}' -- . ':!.github/workflows/ci.yml'; then
+            echo "A real secret value is committed (only CHANGE_ME placeholders are allowed)"; exit 1
+          fi
+          echo "secret check passed"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - uses: actions/setup-node@v4      # tests/js_harness.js runs the Node-RED function code
+        with:
+          node-version: "20"
+
+      - name: Install
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Tests (pytest, synthetic data)
+        run: python -m pytest
+
+      - name: Static security scan (bandit, medium and high severity)
+        run: python -m bandit -q -r plantpulse api ml scripts experiments -ll
+
+      - name: Known vulnerabilities in pinned dependencies (pip-audit)
+        run: python -m pip_audit -r requirements.txt

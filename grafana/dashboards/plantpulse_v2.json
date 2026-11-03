@@ -1,0 +1,1107 @@
+{
+  "uid": "pp2-main",
+  "title": "PlantPulse v2",
+  "tags": [
+    "plantpulse",
+    "phase6"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "30s",
+  "graphTooltip": 1,
+  "description": "PlantPulse v2 - Phase 6. Generated; edit the JSON in git, not in the UI.",
+  "time": {
+    "from": "2015-10-25T00:00:00.000Z",
+    "to": "2016-01-01T06:00:00.000Z"
+  },
+  "timepicker": {},
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "About this dashboard",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [],
+      "description": "",
+      "options": {
+        "mode": "markdown",
+        "content": "**PlantPulse v2** - predictive maintenance on the synthetic Microsoft Azure PdM dataset (hourly, 2015). The replay uses **2015 event timestamps**, so the time range is fixed to **25 Oct 2015 - 1 Jan 2016**. Only the *Service health* row uses real (wall-clock) time. Data source: TimescaleDB as the read-only role `pp_readonly`; failures are used here for evaluation only (the API never reads them)."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Failures warned in time (test period)",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) FILTER (WHERE result = 'WARNED') AS warned, count(*) AS failures\nFROM (\nWITH replay AS (\n  SELECT machine_id, min(event_time) AS t0, max(event_time) AS t1 FROM telemetry GROUP BY machine_id\n), f AS (\n  SELECT f.machine_id, f.failure AS component, f.event_time AS failed_at\n  FROM failures f JOIN replay r USING (machine_id)\n  -- test period only: the replay starts with a 168 h warm-up before val_end (2015-11-01)\n  WHERE f.event_time BETWEEN r.t0 + interval '168 hours' AND r.t1 AND $__timeFilter(f.event_time)\n)\nSELECT 'M' || lpad(f.machine_id::text, 3, '0') AS machine, f.component, f.failed_at,\n       a.first_alert AS alert_opened,\n       round((extract(epoch FROM f.failed_at - a.first_alert) / 3600.0)::numeric, 1) AS lead_hours,\n       CASE WHEN a.first_alert IS NULL THEN 'MISSED' ELSE 'WARNED' END AS result,\n       CASE WHEN a.first_alert IS NULL THEN o.other_component END AS machine_alert_was_for\nFROM f\nLEFT JOIN LATERAL (\n  SELECT min(al.opened_at) AS first_alert\n  FROM alerts al\n  WHERE al.machine_id = f.machine_id AND al.component = f.component\n    AND al.opened_at <= f.failed_at\n    AND COALESCE(al.closed_at, f.failed_at) >= f.failed_at - interval '24 hours'\n) a ON true\nLEFT JOIN LATERAL (   -- one open alert per machine: was the machine already alerted for ANOTHER component?\n  SELECT string_agg(DISTINCT al.component, ', ') AS other_component\n  FROM alerts al\n  WHERE al.machine_id = f.machine_id AND al.component <> f.component\n    AND al.opened_at <= f.failed_at\n    AND COALESCE(al.closed_at, f.failed_at) >= f.failed_at - interval '24 hours'\n) o ON true\nORDER BY f.failed_at\n) w"
+        }
+      ],
+      "description": "A failure counts as warned when an alert for the SAME machine and component was open at some point in the 24 h before it (the model's label horizon).",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Alerts opened",
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT (machine_id, component, opened_at)) AS alerts\nFROM alerts WHERE $__timeFilter(opened_at)"
+        }
+      ],
+      "description": "Distinct alerts (machine, component, opening time) - repeated replays of the same period count once.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Machine-hours stored",
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT (machine_id, event_time)) AS readings\nFROM telemetry WHERE $__timeFilter(event_time)"
+        }
+      ],
+      "description": "Distinct (machine, hour) readings; each replay stores the same 2015 hours again.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Rejected MQTT messages (all time)",
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS rejected FROM rejected_messages"
+        }
+      ],
+      "description": "Messages refused by the ingest checks (signature, replay, schema...). received_at is real time, so this panel ignores the 2015 time range.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "row",
+      "title": "Machines",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Failure risk per machine",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT $__timeGroupAlias(event_time, '1h'), 'M' || lpad(machine_id::text, 3, '0') AS metric,\n       max(failure_risk) AS value\nFROM predictions WHERE $__timeFilter(event_time) AND failure_risk IS NOT NULL\nGROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "description": "Calibrated failure_risk = 1 - product(1 - p_k). Dashed lines: lowest warning threshold (0.055) and highest critical threshold (0.09) of the production model; each component has its own threshold.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.055
+              },
+              {
+                "color": "red",
+                "value": 0.09
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Vibration per machine",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT $__timeGroupAlias(event_time, '1h'), 'M' || lpad(machine_id::text, 3, '0') AS metric,\n       avg(vibration) AS value\nFROM telemetry WHERE $__timeFilter(event_time) AND data_quality IN ('OK', 'SUSPECT')\nGROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "description": "Hourly vibration (a single averaged value in this synthetic dataset, not a waveform). BAD readings excluded.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "Did we warn in time?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Did we warn in time? (real failures vs first alert)",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH replay AS (\n  SELECT machine_id, min(event_time) AS t0, max(event_time) AS t1 FROM telemetry GROUP BY machine_id\n), f AS (\n  SELECT f.machine_id, f.failure AS component, f.event_time AS failed_at\n  FROM failures f JOIN replay r USING (machine_id)\n  -- test period only: the replay starts with a 168 h warm-up before val_end (2015-11-01)\n  WHERE f.event_time BETWEEN r.t0 + interval '168 hours' AND r.t1 AND $__timeFilter(f.event_time)\n)\nSELECT 'M' || lpad(f.machine_id::text, 3, '0') AS machine, f.component, f.failed_at,\n       a.first_alert AS alert_opened,\n       round((extract(epoch FROM f.failed_at - a.first_alert) / 3600.0)::numeric, 1) AS lead_hours,\n       CASE WHEN a.first_alert IS NULL THEN 'MISSED' ELSE 'WARNED' END AS result,\n       CASE WHEN a.first_alert IS NULL THEN o.other_component END AS machine_alert_was_for\nFROM f\nLEFT JOIN LATERAL (\n  SELECT min(al.opened_at) AS first_alert\n  FROM alerts al\n  WHERE al.machine_id = f.machine_id AND al.component = f.component\n    AND al.opened_at <= f.failed_at\n    AND COALESCE(al.closed_at, f.failed_at) >= f.failed_at - interval '24 hours'\n) a ON true\nLEFT JOIN LATERAL (   -- one open alert per machine: was the machine already alerted for ANOTHER component?\n  SELECT string_agg(DISTINCT al.component, ', ') AS other_component\n  FROM alerts al\n  WHERE al.machine_id = f.machine_id AND al.component <> f.component\n    AND al.opened_at <= f.failed_at\n    AND COALESCE(al.closed_at, f.failed_at) >= f.failed_at - interval '24 hours'\n) o ON true\nORDER BY f.failed_at"
+        }
+      ],
+      "description": "One row per real component failure on the replayed machines in the test period (from 2015-11-01). WARNED = an alert for the same machine + component was open in the 24 h before the failure; lead_hours = failure time - alert opening time. machine_alert_was_for: v2 keeps ONE open alert per machine, so a second component failing at the same time is reported under the first component's alert.",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "result"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "WARNED": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "MISSED": {
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Alerts and data quality",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Alerts",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 15,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT machine, component, severity, status, peak_risk, opened_at, closed_at, reason, model_version\nFROM (SELECT DISTINCT ON (machine_id, component, opened_at)\n             'M' || lpad(machine_id::text, 3, '0') AS machine, component, severity, status,\n             round(peak_risk::numeric, 3) AS peak_risk, opened_at, closed_at, reason, model_version\n      FROM alerts WHERE $__timeFilter(opened_at)\n      ORDER BY machine_id, component, opened_at, created_at DESC) a\nORDER BY opened_at"
+        }
+      ],
+      "description": "Alert lifecycle results (one open alert per machine; repeated replays shown once).",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "severity"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "CRITICAL": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "WARNING": {
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "INFO": {
+                        "color": "blue",
+                        "index": 2
+                      },
+                      "NONE": {
+                        "color": "green",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Data quality of stored readings",
+      "gridPos": {
+        "x": 15,
+        "y": 29,
+        "w": 9,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT data_quality, count(*) AS readings\nFROM telemetry WHERE $__timeFilter(event_time)\nGROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "description": "OK / SUSPECT (scored, flagged) / BAD (not scored) / UNSCORED (decision service was down - fallback).",
+      "options": {
+        "xField": "data_quality",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Security and feedback (real time)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "type": "barchart",
+      "title": "Rejected MQTT messages by reason",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT reason, count(*) AS messages FROM rejected_messages GROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "description": "Reason codes from the ingest checks (CLAUDE.md section 7). All time.",
+      "options": {
+        "xField": "reason",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Latest rejected messages",
+      "gridPos": {
+        "x": 8,
+        "y": 39,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT received_at, reason, asset_id, left(detail, 80) AS detail\nFROM rejected_messages ORDER BY id DESC LIMIT 20"
+        }
+      ],
+      "description": "Most recent 20 refused messages (text was cut to a safe length by the ingest flow).",
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 17,
+      "type": "table",
+      "title": "Technician feedback",
+      "gridPos": {
+        "x": 16,
+        "y": 39,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT fb.created_at AS at, 'M' || lpad(al.machine_id::text, 3, '0') AS machine, al.component,\n       fb.action, fb.actor\nFROM alert_feedback fb JOIN alerts al USING (alert_id)\nORDER BY fb.created_at DESC LIMIT 50"
+        }
+      ],
+      "description": "Confirm / dismiss clicks from the alert e-mails (the link opens a page; the button records it).",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "action"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "confirm": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "dismiss": {
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "Model drift",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 19,
+      "type": "table",
+      "title": "Feature drift (PSI vs validation reference)",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pp2-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pp2-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT feature, psi, status, model_version, computed_at\nFROM (SELECT DISTINCT ON (feature) feature, round(psi::numeric, 3) AS psi, status, model_version,\n             computed_at\n      FROM drift_metrics ORDER BY feature, computed_at DESC) d\nORDER BY psi DESC"
+        }
+      ],
+      "description": "Latest run of python scripts/drift_report.py. PSI < 0.1 OK, 0.1-0.25 WARN, >= 0.25 DRIFT.",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "WARN": {
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "DRIFT": {
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Service health (Prometheus, real time: last 1 hour)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Decision service",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 4,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pp2-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pp2-prom"
+          },
+          "expr": "up{job=\"plantpulse-api\"}",
+          "legendFormat": "API",
+          "range": true
+        }
+      ],
+      "description": "Prometheus scrape of GET /metrics (bearer token). Needs: docker compose --profile monitoring up -d.",
+      "timeFrom": "1h",
+      "hideTimeOverride": false,
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Model version loaded",
+      "gridPos": {
+        "x": 4,
+        "y": 58,
+        "w": 5,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pp2-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pp2-prom"
+          },
+          "expr": "pp_model_info",
+          "legendFormat": "{{version}}",
+          "range": true
+        }
+      ],
+      "description": "pp_model_info{version} = 1 for the model the API verified and loaded.",
+      "timeFrom": "1h",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "name",
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Readings scored per second (by data quality)",
+      "gridPos": {
+        "x": 9,
+        "y": 58,
+        "w": 5,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pp2-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pp2-prom"
+          },
+          "expr": "sum by (quality) (rate(pp_scored_total[1m]))",
+          "legendFormat": "{{quality}}",
+          "range": true
+        }
+      ],
+      "description": "",
+      "timeFrom": "1h",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "p95 scoring time",
+      "gridPos": {
+        "x": 14,
+        "y": 58,
+        "w": 5,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pp2-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pp2-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(pp_score_seconds_bucket[5m])))",
+          "legendFormat": "p95",
+          "range": true
+        }
+      ],
+      "description": "",
+      "timeFrom": "1h",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "API rejections per minute (by reason)",
+      "gridPos": {
+        "x": 19,
+        "y": 58,
+        "w": 5,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pp2-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pp2-prom"
+          },
+          "expr": "sum by (reason) (rate(pp_api_rejected_total[5m])) * 60",
+          "legendFormat": "{{reason}}",
+          "range": true
+        }
+      ],
+      "description": "",
+      "timeFrom": "1h",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

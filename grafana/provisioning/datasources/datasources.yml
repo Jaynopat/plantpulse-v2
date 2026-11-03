@@ -1,0 +1,32 @@
+# PlantPulse v2 - Phase 6 - Grafana datasources, provisioned at start-up (not editable in the UI).
+# TimescaleDB uses the READ-ONLY role pp_readonly (least privilege: Grafana can never change data).
+# The password is NOT in this file: Grafana fills in $PP_READONLY_PASSWORD from its container
+# environment (docker-compose.yml passes it from .env).
+apiVersion: 1
+
+datasources:
+  - name: PlantPulse TimescaleDB
+    uid: pp2-tsdb
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: timescaledb:5432
+    user: pp_readonly
+    isDefault: true
+    editable: false
+    jsonData:
+      database: plantpulse
+      sslmode: disable          # container-to-container on the private Docker network only
+      postgresVersion: 1600
+      timescaledb: true
+      maxOpenConns: 5
+    secureJsonData:
+      password: $PP_READONLY_PASSWORD
+
+  - name: PlantPulse Prometheus
+    uid: pp2-prom
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090   # only up with: docker compose --profile monitoring up -d
+    editable: false
+    jsonData:
+      timeInterval: 15s

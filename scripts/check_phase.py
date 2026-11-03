@@ -1,4 +1,4 @@
-"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-4 (later phases add checks).
+"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-6 (later phases add checks).
 Phase 3 needs the API running:  uvicorn api.app:app --host 127.0.0.1 --port 8000
 Phase 4 also needs Node-RED (scripts/start-nodered.ps1) and a replay started. [INFO] lines are
 information, not pass/fail.
@@ -199,7 +199,7 @@ def p1_reference_counts():
     counts = {}
     with connect("admin") as conn, conn.cursor() as cur:
         for t in ["machines", "maintenance", "errors", "failures"]:
-            cur.execute(f"SELECT count(*) FROM {t}")  # table names are constants
+            cur.execute(f"SELECT count(*) FROM {t}")  # nosec B608 - table names are constants
             counts[t] = cur.fetchone()[0]
     conn.close()
     empty = [t for t, n in counts.items() if n == 0]
@@ -916,6 +916,154 @@ def p5_replay_tls():
     return f"{n} readings since broker start {since:%H:%M:%S} UTC, last {last:%H:%M:%S}{extra}"
 
 
+# =========================================================================== Phase 6
+GRAFANA = "http://127.0.0.1:3000"
+PROMETHEUS = "http://127.0.0.1:9090"
+DASHBOARD_UID = "pp2-main"
+REQUIRED_PANELS = ["Failure risk per machine", "Vibration per machine", "Alerts", "Rejected MQTT messages by reason",
+                   "Did we warn in time? (real failures vs first alert)", "Feature drift (PSI vs validation reference)"]
+
+
+def _grafana(method: str, path: str, body: dict | None = None):
+    """Grafana HTTP API as the admin user (password from .env, never printed)."""
+    import base64
+    import json
+    auth = base64.b64encode(f"admin:{_env('GRAFANA_ADMIN_PASSWORD')}".encode()).decode()
+    req = urllib.request.Request(GRAFANA + path, method=method, data=json.dumps(body).encode() if body else None,
+                                 headers={"Authorization": f"Basic {auth}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:  # nosec B310 - fixed local URL
+        return json.loads(r.read().decode())
+
+
+def _dashboard() -> dict:
+    return _grafana("GET", f"/api/dashboards/uid/{DASHBOARD_UID}")
+
+
+def _panel_query(panel: dict, dash: dict) -> dict:
+    """Run one panel's SQL through Grafana itself (same macros, datasource and role as the browser)."""
+    import datetime as dt
+    ms = lambda s: str(int(dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() * 1000))  # noqa: E731
+    t = dash["dashboard"]["time"]
+    q = dict(panel["targets"][0], datasource={"uid": panel["targets"][0]["datasource"]["uid"]})
+    res = _grafana("POST", "/api/ds/query", {"from": ms(t["from"]), "to": ms(t["to"]), "queries": [q]})
+    return res["results"][q["refId"]]
+
+
+def _frame_rows(result: dict) -> list[list]:
+    """Rows of the first data frame as lists (Grafana returns columns)."""
+    frames = result.get("frames") or []
+    if not frames or not frames[0]["data"]["values"]:
+        return []
+    return [list(r) for r in zip(*frames[0]["data"]["values"])]
+
+
+@check("Grafana datasources provisioned: TimescaleDB as pp_readonly (health OK) + Prometheus")
+def p6_datasources():
+    ds = {d["uid"]: d for d in _grafana("GET", "/api/datasources")}
+    assert "pp2-tsdb" in ds and "pp2-prom" in ds, f"datasources: {sorted(ds)}"
+    assert ds["pp2-tsdb"]["user"] == "pp_readonly", f"TimescaleDB datasource user is {ds['pp2-tsdb']['user']}"
+    health = _grafana("GET", "/api/datasources/uid/pp2-tsdb/health")
+    assert health.get("status") == "OK", health
+    return f"pp2-tsdb ({ds['pp2-tsdb']['type']}, user pp_readonly): {health.get('message')}; pp2-prom provisioned"
+
+
+@check("dashboard 'PlantPulse v2' in folder PlantPulse, range 2015-10-25..2016-01-01, required panels present")
+def p6_dashboard():
+    dash = _dashboard()
+    assert dash["meta"].get("folderTitle") == "PlantPulse", f"folder: {dash['meta'].get('folderTitle')}"
+    t = dash["dashboard"]["time"]
+    assert t["from"].startswith("2015-10-25") and t["to"].startswith("2016-01-01"), t
+    titles = {p["title"] for p in dash["dashboard"]["panels"]}
+    missing = [p for p in REQUIRED_PANELS if p not in titles]
+    assert not missing, f"missing panels: {missing}"
+    return f"{len(titles)} panels incl. {', '.join(REQUIRED_PANELS[:4])}, 'Did we warn in time?', drift"
+
+
+@check("every SQL panel runs through Grafana without error; risk/vibration/alerts/warn panels return data")
+def p6_panel_queries():
+    dash = _dashboard()
+    sql_panels = [p for p in dash["dashboard"]["panels"]
+                  if p.get("targets") and p["targets"][0]["datasource"]["uid"] == "pp2-tsdb"]
+    errors, empty, warn = [], [], None
+    for p in sql_panels:
+        res = _panel_query(p, dash)
+        if res.get("error"):
+            errors.append(f"{p['title']}: {res['error'][:120]}")
+            continue
+        rows = _frame_rows(res)
+        if p["title"] in REQUIRED_PANELS[:3] + [REQUIRED_PANELS[4]] and not rows:
+            empty.append(p["title"])
+        if p["title"] == REQUIRED_PANELS[4]:
+            warn = rows
+    assert not errors, "; ".join(errors)
+    assert not empty, f"no data in: {empty} - run a replay first"
+    result_col = [r for r in warn if "WARNED" in r or "MISSED" in r]
+    warned = sum("WARNED" in r for r in result_col)
+    return f"{len(sql_panels)} SQL panels OK; 'Did we warn in time?': {warned} of {len(result_col)} failures warned"
+
+
+@check("Prometheus ready and the decision-service target is UP (scraped with the bearer token)")
+def p6_prometheus():
+    import json
+    with urllib.request.urlopen(PROMETHEUS + "/-/ready", timeout=5) as r:  # nosec B310 - fixed local URL
+        assert r.status == 200, f"/-/ready HTTP {r.status}"
+    with urllib.request.urlopen(PROMETHEUS + "/api/v1/targets", timeout=5) as r:  # nosec B310
+        targets = json.loads(r.read().decode())["data"]["activeTargets"]
+    api = [t for t in targets if t["labels"].get("job") == "plantpulse-api"]
+    assert api, "no plantpulse-api target - start: docker compose --profile monitoring up -d"
+    assert api[0]["health"] == "up", f"API target {api[0]['health']}: {api[0].get('lastError')}"
+    with urllib.request.urlopen(PROMETHEUS + "/api/v1/query?query=pp_model_info", timeout=5) as r:  # nosec B310
+        series = json.loads(r.read().decode())["data"]["result"]
+    versions = sorted({s["metric"].get("version") for s in series})
+    from plantpulse.model import load_registry
+    prod = load_registry(MODELS)["production"]
+    assert prod in versions, f"pp_model_info versions {versions}, production is {prod}"
+    return f"target {api[0]['scrapeUrl']} up; pp_model_info version {prod}"
+
+
+@check("drift metrics recorded for every model feature (latest scripts/drift_report.py run)")
+def p6_drift():
+    prod = _production()
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT max(computed_at) FROM drift_metrics WHERE model_version = %s", (prod.version,))
+        last = cur.fetchone()[0]
+        assert last is not None, "no drift_metrics rows - run: python scripts/drift_report.py"
+        cur.execute("SELECT status, count(*) FROM drift_metrics WHERE model_version = %s AND computed_at = %s "
+                    "GROUP BY 1 ORDER BY 1", (prod.version, last))
+        by_status = dict(cur.fetchall())
+    conn.close()
+    n = sum(by_status.values())
+    assert n == len(prod.features), f"{n} features in the latest run, model has {len(prod.features)}"
+    return f"{n} features at {last:%Y-%m-%d %H:%M} UTC: " + ", ".join(f"{k}={v}" for k, v in by_status.items())
+
+
+@check("CI workflow has secret check, pytest, bandit and pip-audit; its secret-check step passes locally")
+def p6_ci():
+    import shutil
+    import yaml
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    assert wf.get("permissions") == {"contents": "read"}, "workflow permissions must be contents: read"
+    steps = wf["jobs"]["checks"]["steps"]
+    runs = {s.get("name", ""): s.get("run", "") for s in steps}
+    for needed in ("pytest", "bandit", "pip_audit"):
+        assert any(needed in r for r in runs.values()), f"no CI step runs {needed}"
+    secret_step = next(r for n, r in runs.items() if n.startswith("Secret check"))
+    git_bash = Path(r"C:\Program Files\Git\bin\bash.exe")
+    bash = str(git_bash) if git_bash.exists() else shutil.which("bash")
+    assert bash, "bash not found (Git for Windows provides it)"
+    out = subprocess.run([bash, "-c", secret_step], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, (out.stdout + out.stderr).strip()[-300:]
+    return f"{len(steps)} steps; secret check (the CI step itself, run locally): {out.stdout.strip()}"
+
+
+@check("secured broker still in place (1883 closed, 8883 open) after starting the monitoring profile")
+def p6_broker_still_secure():
+    assert not _port_open(1883), ("port 1883 is open again - start with BOTH files: docker compose -f "
+                                  "docker-compose.yml -f docker-compose.secure.yml --profile monitoring up -d")
+    assert _port_open(8883), "8883 not listening"
+    return "1883 closed, 8883 TLS open"
+
+
 PHASES = {
     1: [p1_env, p1_nodered_env, p1_gitignore, p1_ports_local, p1_tables, p1_hypertables,
         p1_roles_login, p1_public, p1_ingest_no_alerts, p1_ingest_insert, p1_api_no_failures,
@@ -926,6 +1074,7 @@ PHASES = {
     4: [p4_flow_file, p4_sql_preflight, p4_v1_untouched, p4_editor_auth, p4_local_only, p4_email_node, p4_telemetry,
         p4_predictions, p4_resume, p4_info],
     5: [p5_certs, p5_rbac_file, p5_ports, p5_tls, p5_auth, p5_rbac_live, p5_nodered_tls, p5_replay_tls],
+    6: [p6_datasources, p6_dashboard, p6_panel_queries, p6_prometheus, p6_drift, p6_ci, p6_broker_still_secure],
 }
 
 

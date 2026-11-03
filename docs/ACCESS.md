@@ -22,7 +22,9 @@ Or open `.env` in VS Code and copy the text after the `=` on that line.
 
 | Service | Phase | Link / host | Username | Password (`.env` line) | Notes |
 |---|---|---|---|---|---|
-| **Grafana** (web) | 1 | http://localhost:3000 | `admin` | `GRAFANA_ADMIN_PASSWORD` | Dashboards arrive in Phase 6 |
+| **Grafana** (web) | 1 | http://localhost:3000 | `admin` | `GRAFANA_ADMIN_PASSWORD` | Phase 6: Dashboards -> folder **PlantPulse** -> **PlantPulse v2** (time range 25 Oct 2015 - 1 Jan 2016) |
+| Grafana -> TimescaleDB datasource | 6 | `timescaledb:5432` (inside Docker) | `pp_readonly` | `PP_READONLY_PASSWORD` (passed to the container, not in the file) | Provisioned, read-only role |
+| **Prometheus** (web) | 6 | http://localhost:9090 (Status -> Targets) | none | none | Only with `--profile monitoring`; scrapes the API with `PP_METRICS_TOKEN` (copied to git-ignored `monitoring/metrics_token`) |
 | **TimescaleDB** (superuser) | 1 | host `127.0.0.1`, port `5432`, database `plantpulse` | `pp_admin` | `POSTGRES_PASSWORD` | Setup scripts only (load_reference, check_phase) |
 | TimescaleDB (ingest) | 1 | same | `pp_ingest` | `PP_INGEST_PASSWORD` | Node-RED writes the stream with this |
 | TimescaleDB (API) | 1 | same | `pp_api` | `PP_API_PASSWORD` | Decision service (Phase 3) |
@@ -61,6 +63,14 @@ docker compose -f docker-compose.yml -f docker-compose.secure.yml up -d
 Back to plain 1883 (Phases 1-4 behaviour): `docker compose up -d` (and `PP_MQTT_PORT=1883` + TLS off in Node-RED).
 `broker/certs/ca.key` is the private CA key: never share it; `ca.crt` is public (clients need it).
 
+**Start everything incl. monitoring (Phase 6)** - always BOTH compose files, otherwise HiveMQ goes back
+to plain 1883:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.secure.yml --profile monitoring up -d
+python scripts/drift_report.py        # after a replay: writes drift_metrics (Grafana "Feature drift")
+```
+
 **Start the API** (keep this terminal open while Node-RED runs):
 
 ```powershell
@@ -89,7 +99,6 @@ above, user `pp_readonly`, password from `PP_READONLY_PASSWORD`.
 
 | Service | Phase | Link / host | Credential |
 |---|---|---|---|
-| Prometheus | 6 | set in Phase 6 | set in Phase 6 |
 
 ## v1 (fallback, separate folder)
 

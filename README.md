@@ -35,6 +35,11 @@ python scripts/check_phase.py 1
 python scripts/gen_certs.py
 docker compose -f docker-compose.yml -f docker-compose.secure.yml up -d
 python scripts/check_phase.py 5
+
+# Phase 6: Grafana dashboard + Prometheus + drift (keep BOTH compose files so the broker stays on TLS)
+docker compose -f docker-compose.yml -f docker-compose.secure.yml --profile monitoring up -d
+python scripts/drift_report.py
+python scripts/check_phase.py 6
 ```
 
 Grafana: http://localhost:3000, user `admin`, password = `GRAFANA_ADMIN_PASSWORD` in `.env`.

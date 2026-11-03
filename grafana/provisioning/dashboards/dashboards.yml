@@ -1,0 +1,13 @@
+# PlantPulse v2 - Phase 6 - load every dashboard JSON in grafana/dashboards/ into the "PlantPulse" folder.
+# The files are the source of truth (version-controlled); UI changes are not saved back.
+apiVersion: 1
+
+providers:
+  - name: PlantPulse
+    folder: PlantPulse
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
