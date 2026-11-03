@@ -143,7 +143,8 @@ def build_flow() -> list[dict]:
         # ---------------------------------------------------------------- A. EDGE
         comment("pp2_c_a", "A. EDGE (simulated gateway): reset -> replay CSV -> 5 msg/s -> HMAC sign -> MQTT", 330, 40),
         inject("pp2_inj_start", "Start replay v2", 130, 100, [["pp2_fn_reset"]]),
-        function("pp2_fn_reset", "Prepare reset", "01_prepare_reset.js", 320, 100, [["pp2_http_reset"]]),
+        function("pp2_fn_reset", "Prepare reset", "01_prepare_reset.js", 320, 100,
+                 [["pp2_delay"], ["pp2_http_reset"]], outputs=2),   # out1 empties the 5 msg/s queue
         http("pp2_http_reset", "POST /admin/reset", "POST", 510, 100, [["pp2_fn_after_reset"]]),
         function("pp2_fn_after_reset", "After reset: open replay file", "02_after_reset.js", 740, 100,
                  [["pp2_file"]]),

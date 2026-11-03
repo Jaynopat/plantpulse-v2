@@ -1,0 +1,4 @@
+id,attack,attacker_has,expected,observed,blocked,defence_layer
+A12,correctly signed but 1 hour old (delayed replay),stolen HMAC key + edge-gw login,rejected STALE_OR_FUTURE,rejected STALE_OR_FUTURE,yes,ingest verify
+A13,"correctly signed, seq jumped +5000 (lock out the real device)",stolen HMAC key + edge-gw login,rejected SEQ_JUMP,rejected SEQ_JUMP,yes,ingest verify
+L1,"correctly signed, NEXT seq, fresh time (fully compromised gateway)",stolen HMAC key + edge-gw login,ACCEPTED (not detectable by signing),not run - would insert attacker data; documented limitation,not run,data-quality gate + monotone model (evasion.py)

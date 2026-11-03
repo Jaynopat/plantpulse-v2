@@ -1,5 +1,59 @@
 # PlantPulse v2 - Changelog
 
+## Phase 7 - Security experiments (2026-11-03)
+
+### Built
+- `experiments/attack_spoof.py` now has three runs: `--baseline` (temporary plain HiveMQ on 127.0.0.1:18830 =
+  the Phases 1-4 broker; live system untouched), default (secured system), `--stolen-device-key`. Passwords
+  and keys are read from .env - NOT passed on the command line as the phase guide suggested (shell history /
+  process list). `scripts/check_phase.py` MqttProbe got a plain-MQTT option for the baseline.
+- `experiments/common.py`: builds the dataset with exactly the steps of `train_and_save` (features, labels,
+  split, embargo, 20% healthy down-sampling) and trains/evaluates one component the same way.
+- `experiments/poisoning.py`: label swaps in TRAIN only (p% of positives -> healthy + the same number of
+  healthy -> failing), out-of-fold screening defence with machine-grouped folds; clean val/test metrics.
+- `experiments/evasion.py`: greedy feature-space attack on sensor features (budgets 0.5/1/2 train sd), on
+  true positives warned by BOTH the monotone production model and the -nomono model; attackers free,
+  inflate-only and inflate-vibration-only. The last one was added after the first fast run showed that
+  inflate-only also moves volt/rotate/pressure features, which are unconstrained in both models - so it did
+  not test the monotone claim of CLAUDE.md s.5; inflate-vibration-only tests exactly that claim.
+- `experiments/RESILIENCE_TESTS.md` (R1-R6 steps, evidence SQL) + `experiments/results/resilience.csv`.
+- `experiments/make_results.py` -> `docs/results_security.md`: every number copied from a results CSV;
+  wording that depends on results is computed from the same numbers. `check_phase 7` verifies traceability
+  (tested: an invented "0.0377" is caught).
+- Old Phase 5 `attack_spoof.csv` replaced by the three tier files.
+
+### Results (full runs; numbers from experiments/results/*.csv)
+- Spoofing: baseline 0 of 6 attacks blocked; secured 11 of 11 blocked; stolen key 2 of 2 blocked + L1 limitation.
+- Poisoning (400 trees, 5 folds): PR-AUC 0.9896 -> 0.9443 at flip rate 0.5, all 121 test failures detected at
+  every rate. OOF screening raised PR-AUC at 0.05-0.4, lowered it at 0.5 (removed 7038 clean rows), cost on
+  clean data (0.9896 -> 0.9773, 908 clean rows removed), and gave more false alarms at 0.0 and 0.2-0.4.
+  **Partial defence - negative results kept.**
+- Evasion (400 targets): inflate-vibration-only left the monotone model's mean risk unchanged (0.9724 at every
+  budget) - the guarantee holds; it lowered the unconstrained model's risk (0.9751 -> 0.9637) but evaded 0.
+  Free attacker at 2.0 sd: success 0.805 monotone vs 0.65 unconstrained - **monotone is NOT a general
+  robustness defence (negative result kept).**
+- Resilience: R1 PASS (Phase 4 numbers), R5 PASS (tampered copy + wrong key refused), R6 PASS (v1 promotion
+  refused, 0.2491 vs 0.9896). R2-R4: by hand (Jane).
+- `check_phase 7`: 2/3 PASS (files, traceability: 105 numbers); resilience pending R2-R4.
+- **R2 (Jane, by hand): FAIL (finding).** Stopping the database crashed Node-RED (`[red] Uncaught Exception:
+  terminating connection due to administrator command`): node-red-contrib-postgresql 0.15.4 gives a pool
+  connection that is busy with a query no error listener (newest 0.16.2 has the same code). API stayed up
+  (/ready db false). **Fix (Jane chose option 1): `scripts/start-nodered.ps1` supervisor** - restart after a
+  crash (5 s), log to `nodered/userdir/restarts.log`, Ctrl+C / clean stop really stops, give up after 5 crashes
+  in 10 min, `-NoRestart` to disable. **R2b (Claude): PASS (with limitation)** - killed process back after 9.1 s
+  and logged; 4 further 60 s database stops: 0 crashes (timing race); storing resumed (147 readings in 30 s after
+  a new replay); readings during the outage are lost (not buffered).
+- **R3 (Jane): PARTIAL (data lost).** Broker stopped ~60 s: both MQTT nodes reconnected by themselves, 0
+  rejections, first reading per machine SUSPECT GAP; **292 readings lost** (58-59 replay hours per machine) -
+  the edge MQTT node does not queue while disconnected (store-and-forward = improvement).
+- **Bug found during R3 and fixed:** the "5 msg/s" queue held 29,302 messages - every Start replay ADDED a
+  full copy of the CSV behind the old one (Claude's R2b/R2c tests pressed it several times), so the 2015 clock
+  would jump backwards. `01_prepare_reset.js` now has 2 outputs: out1 `{reset: true}` empties the 5 msg/s
+  queue, out2 the /admin/reset call (test updated to assert the reset message; flow regenerated; deployed via
+  admin API, `nodes` deploy). Verified: right after Start replay the stored readings begin at 2015-10-25 00:00.
+- **R4 (Jane): PASS.** Seq continued across a Node-RED restart (M021 13559 -> M020 13609), 0 rejections, 259 readings
+  stored after the restart (all OK); Ctrl+C stopped cleanly (supervisor did not restart).
+
 ## Phase 6 - Monitoring, drift, CI (2026-11-02). MLflow: skipped (optional; Jane's decision)
 
 ### Built

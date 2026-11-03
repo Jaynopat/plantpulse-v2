@@ -1,4 +1,4 @@
-"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-6 (later phases add checks).
+"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-7 (later phases add checks).
 Phase 3 needs the API running:  uvicorn api.app:app --host 127.0.0.1 --port 8000
 Phase 4 also needs Node-RED (scripts/start-nodered.ps1) and a replay started. [INFO] lines are
 information, not pass/fail.
@@ -719,22 +719,25 @@ class MqttProbe:
     Records CONNACK, SUBACK and DISCONNECT codes and received messages in self.events."""
 
     def __init__(self, user_env: str | None, password_env: str | None, client_id: str, ca: Path | None = None,
-                 use_system_ca: bool = False, password: str | None = None):
+                 use_system_ca: bool = False, password: str | None = None, port: int = MQTT_TLS_PORT,
+                 tls: bool = True, user: str | None = None):
         import paho.mqtt.client as mqtt
         self.events: dict = {"messages": []}
         c = mqtt.Client(client_id=client_id, clean_session=True)
-        if use_system_ca:
+        if not tls:
+            pass                                          # plain MQTT (Phase 7 baseline broker only)
+        elif use_system_ca:
             c.tls_set()                                   # public CAs only
         else:
             c.tls_set(ca_certs=str(ca or CERTS / "ca.crt"))   # verifies the chain AND the host name (SAN)
-        if user_env:
-            c.username_pw_set(_env(user_env), password if password is not None else _env(password_env))
+        if user_env or user:
+            c.username_pw_set(user or _env(user_env), password if password is not None else _env(password_env))
         c.on_connect = lambda _c, _u, _f, rc: self.events.setdefault("connack", rc)
         c.on_subscribe = lambda _c, _u, _mid, granted: self.events.setdefault("suback", list(granted))
         c.on_disconnect = lambda _c, _u, rc: self.events.setdefault("disconnect", rc)
         c.on_message = lambda _c, _u, m: self.events["messages"].append((m.topic, m.payload))
         self.client = c
-        c.connect(MQTT_HOST, MQTT_TLS_PORT, keepalive=10)    # TLS handshake happens here (raises on bad cert)
+        c.connect(MQTT_HOST, port, keepalive=10)    # TLS handshake happens here (raises on bad cert)
         c.loop_start()
         self.wait("connack")
 
@@ -1064,6 +1067,62 @@ def p6_broker_still_secure():
     return "1883 closed, 8883 TLS open"
 
 
+# =========================================================================== Phase 7
+RESULTS_DIR = ROOT / "experiments" / "results"
+RESULT_FILES = ["attack_spoof_baseline.csv", "attack_spoof_secured.csv", "attack_spoof_stolen_key.csv",
+                "poisoning.csv", "poisoning.png", "evasion.csv", "evasion.png", "resilience.csv"]
+NUMBER_RE = r"(?<![\w.\-/])-?\d+(?:\.\d+)?(?![\w.%/-]*[A-Za-z])"
+
+
+def _numbers(text: str) -> set[str]:
+    """Numeric tokens in text, normalised (0.50 == 0.5, 13 == 13.0). Tokens glued to letters (A12, M013,
+    comp1, v2) are names, not numbers, and are skipped by the regex."""
+    import re
+    out = set()
+    for tok in re.findall(NUMBER_RE, text):
+        try:
+            out.add(repr(float(tok)))
+        except ValueError:
+            pass
+    return out
+
+
+@check("every experiment produced its CSV / PNG in experiments/results")
+def p7_files():
+    import csv
+    missing = [f for f in RESULT_FILES if not (RESULTS_DIR / f).exists()]
+    assert not missing, f"missing: {missing}"
+    sizes = {f: sum(1 for _ in csv.DictReader((RESULTS_DIR / f).open(encoding="utf-8")))
+             for f in RESULT_FILES if f.endswith(".csv")}
+    assert all(sizes.values()), f"empty CSV: {[f for f, n in sizes.items() if not n]}"
+    return ", ".join(f"{f} ({n} rows)" for f, n in sizes.items()) + "; 2 PNG"
+
+
+@check("docs/results_security.md: every number appears in experiments/results/*.csv (no invented numbers)")
+def p7_traceable():
+    import re
+    doc = (ROOT / "docs" / "results_security.md").read_text(encoding="utf-8")
+    body = re.sub(r"`[^`]*`", "", doc)                                        # code spans = names / commands
+    body = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))   # headings
+    body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+    csv_numbers = set()
+    for f in RESULTS_DIR.glob("*.csv"):
+        csv_numbers |= _numbers(f.read_text(encoding="utf-8"))
+    doc_numbers = _numbers(body)
+    untraced = sorted(doc_numbers - csv_numbers, key=float)
+    assert not untraced, f"numbers not found in any results CSV: {untraced[:15]}"
+    return f"{len(doc_numbers)} distinct numbers, all found in experiments/results/*.csv"
+
+
+@check("resilience tests R1-R6 all have an observed result (none pending)")
+def p7_resilience():
+    import csv
+    rows = list(csv.DictReader((RESULTS_DIR / "resilience.csv").open(encoding="utf-8")))
+    pending = [r["id"] for r in rows if r["result"].strip().lower() in ("", "pending")]
+    assert not pending, f"still pending (do them by hand, see experiments/RESILIENCE_TESTS.md): {pending}"
+    return ", ".join(f"{r['id']} {r['result']}" for r in rows)
+
+
 PHASES = {
     1: [p1_env, p1_nodered_env, p1_gitignore, p1_ports_local, p1_tables, p1_hypertables,
         p1_roles_login, p1_public, p1_ingest_no_alerts, p1_ingest_insert, p1_api_no_failures,
@@ -1075,6 +1134,7 @@ PHASES = {
         p4_predictions, p4_resume, p4_info],
     5: [p5_certs, p5_rbac_file, p5_ports, p5_tls, p5_auth, p5_rbac_live, p5_nodered_tls, p5_replay_tls],
     6: [p6_datasources, p6_dashboard, p6_panel_queries, p6_prometheus, p6_drift, p6_ci, p6_broker_still_secure],
+    7: [p7_files, p7_traceable, p7_resilience],
 }
 
 

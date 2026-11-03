@@ -1,15 +1,12 @@
 id,attack,attacker_has,expected,observed,blocked,defence_layer
 A1,anonymous connect,network only,CONNACK refused,CONNACK rc=4,yes,broker authentication
 A2,guessed password for edge-gw,network only,CONNACK refused,CONNACK rc=5,yes,broker authentication
-A3,rogue broker (man-in-the-middle) with its own certificate,network only,client refuses the certificate,client refused: self-signed certificate,yes,TLS + private CA
 A4,eavesdrop with the edge-gw login (SUBSCRIBE),stolen edge-gw login,SUBACK 128 (refused),SUBACK [128],yes,broker RBAC
 A5,inject telemetry with the ingest login (PUBLISH),stolen ingest login,not delivered,not delivered; publisher disconnected by broker,yes,broker RBAC
 A6,leave a poisoned RETAINED message (edge-gw),stolen edge-gw login,not stored / not delivered,no retained message delivered,yes,broker RBAC (NOT_RETAINED)
+A3,rogue broker (man-in-the-middle) with its own certificate,network only,client refuses the certificate,client refused: self-signed certificate,yes,TLS + private CA
 A7,forged reading with a made-up signature,stolen edge-gw login,rejected BAD_SIGNATURE,rejected BAD_SIGNATURE,yes,ingest verify
 A8,malformed payload (not JSON),stolen edge-gw login,rejected MALFORMED_ENVELOPE,rejected MALFORMED_ENVELOPE,yes,ingest verify
 A9,"tampered real message (vibration +25, signature kept)",stolen edge-gw + ingest logins,rejected BAD_SIGNATURE,rejected BAD_SIGNATURE,yes,ingest verify
 A10,replay a captured real message unchanged,stolen edge-gw + ingest logins,rejected REPLAY_OR_OUT_OF_ORDER,rejected REPLAY_OR_OUT_OF_ORDER,yes,ingest verify
-A11,real M015 message re-sent on M013's topic,stolen edge-gw + ingest logins,rejected BAD_SIGNATURE,rejected BAD_SIGNATURE,yes,ingest verify
-A12,correctly signed but 1 hour old (delayed replay),stolen HMAC key + edge-gw login,rejected STALE_OR_FUTURE,rejected STALE_OR_FUTURE,yes,ingest verify
-A13,"correctly signed, seq jumped +5000 (lock out the real device)",stolen HMAC key + edge-gw login,rejected SEQ_JUMP,rejected SEQ_JUMP,yes,ingest verify
-L1,"correctly signed, NEXT seq, fresh time (fully compromised gateway)",stolen HMAC key + edge-gw login,ACCEPTED (not detectable by signing),not run - would insert attacker data; documented limitation,NO,data-quality gate + monotone model (Phase 7)
+A11,real message re-sent on another machine's topic,stolen edge-gw + ingest logins,rejected BAD_SIGNATURE,rejected BAD_SIGNATURE,yes,ingest verify

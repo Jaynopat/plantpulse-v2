@@ -1,9 +1,10 @@
 <#
-PlantPulse v2 - Phase 4 - start the SEPARATE v2 Node-RED instance.
+PlantPulse v2 - Phase 4 (auto-restart added in Phase 7) - start the SEPARATE v2 Node-RED instance.
 
 Usage (from the repo root):
     powershell -ExecutionPolicy Bypass -File scripts\start-nodered.ps1
     powershell -ExecutionPolicy Bypass -File scripts\start-nodered.ps1 -SetupOnly   # install nodes, don't start
+    powershell -ExecutionPolicy Bypass -File scripts\start-nodered.ps1 -NoRestart   # no auto-restart
 
 What it does:
  1. First run only: creates nodered\userdir (git-ignored) and installs the SAME palette nodes and
@@ -11,10 +12,15 @@ What it does:
  2. Loads ONLY config\nodered.env into this process (least privilege: Node-RED never sees the
     database superuser password, the pp_api password or the model-signing key in .env).
  3. Runs node-red with its own user directory and the hardened settings file.
+ 4. Supervisor (Phase 7, resilience test R2): if Node-RED CRASHES (exits with an error code) it is
+    started again after 5 s and the restart is written to nodered\userdir\restarts.log. This is what
+    systemd / PM2 do in production. Found by R2: stopping the database crashed Node-RED, because
+    node-red-contrib-postgresql leaves a busy pool connection without an error listener. A clean stop
+    or Ctrl+C really stops; 5 crashes within 10 minutes stop the supervisor (no endless crash loop).
 v1 (C:\Users\User\.node-red) is never used or changed. Only one Node-RED can use port 1880,
 so stop v1's Node-RED first.
 #>
-param([switch]$SetupOnly)
+param([switch]$SetupOnly, [switch]$NoRestart)
 $ErrorActionPreference = "Stop"
 
 $root     = Split-Path -Parent $PSScriptRoot
@@ -73,7 +79,26 @@ if (Get-NetTCPConnection -LocalPort 1880 -State Listen -ErrorAction SilentlyCont
     throw "Port 1880 is already in use - stop the other Node-RED (v1?) first."
 }
 Write-Host "Loaded $loaded settings from config\nodered.env (values not shown)."
-Write-Host "Starting PlantPulse v2 Node-RED"
+Write-Host ("Starting PlantPulse v2 Node-RED" + $(if ($NoRestart) { "" } else { " (auto-restart on crash)" }))
 Write-Host "  editor:    http://127.0.0.1:1880  (user admin, password = NODE_RED_ADMIN_PASSWORD in .env)"
 Write-Host "  dashboard: http://127.0.0.1:1880/dashboard"
-& node-red --userDir $userDir --settings $settings
+
+# ---- 4. supervisor: restart after a crash
+$restartLog = Join-Path $userDir "restarts.log"
+$ctrlC = -1073741510                          # 0xC000013A = stopped with Ctrl+C on Windows
+$crashes = @()
+while ($true) {
+    & node-red --userDir $userDir --settings $settings
+    $code = $LASTEXITCODE
+    if ($NoRestart -or $code -eq 0 -or $code -eq $ctrlC) { break }       # clean stop / Ctrl+C
+    $now = Get-Date
+    $crashes = @($crashes | Where-Object { $_ -gt $now.AddMinutes(-10) }) + $now
+    $line = "{0:yyyy-MM-dd HH:mm:ss} Node-RED exited with code {1} (crash {2} in the last 10 min)" -f $now, $code, $crashes.Count
+    Add-Content -Path $restartLog -Value $line
+    if ($crashes.Count -ge 5) {
+        Write-Warning "$line - giving up after 5 crashes in 10 minutes; see the log above. Not restarting."
+        exit $code
+    }
+    Write-Warning "$line - restarting in 5 s (logged to nodered\userdir\restarts.log)"
+    Start-Sleep -Seconds 5
+}

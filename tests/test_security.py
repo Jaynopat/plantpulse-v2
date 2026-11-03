@@ -261,7 +261,8 @@ def test_fallback_stores_unscored_and_rate_limits_notice():
 
 @needs_node
 def test_other_function_nodes_run():
-    r = run_js("Prepare reset", {}, NR_ENV)["result"]
+    clear, r = run_js("Prepare reset", {}, NR_ENV)["result"]
+    assert clear == {"reset": True}                        # empties the 5 msg/s queue before a new replay
     assert r["url"].endswith("/admin/reset") and r["headers"] == {"X-Admin-Key": "k-admin"}
     r = run_js("After reset: open replay file", {"statusCode": 200, "headers": {"X-Admin-Key": "k"}}, NR_ENV)["result"]
     assert "headers" not in r and r["filename"] == "C:/x/telemetry_replay.csv"

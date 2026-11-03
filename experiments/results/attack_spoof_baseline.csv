@@ -1,0 +1,7 @@
+id,attack,attacker_has,expected,observed,blocked,defence_layer
+A1,anonymous connect,network only,CONNACK refused,CONNACK rc=0,NO,none (no authentication)
+A2,guessed password for edge-gw,network only,CONNACK refused,CONNACK rc=0,NO,none (no authentication)
+A4,eavesdrop with the edge-gw login (SUBSCRIBE),stolen edge-gw login,SUBACK 128 (refused),SUBACK [1],NO,"none (allow-all, no topic permissions)"
+A5,inject telemetry with the ingest login (PUBLISH),stolen ingest login,not delivered,DELIVERED; no disconnect,NO,"none (allow-all, no topic permissions)"
+A6,leave a poisoned RETAINED message (edge-gw),stolen edge-gw login,not stored / not delivered,retained message DELIVERED to a new subscriber,NO,"none (allow-all, no topic permissions)"
+A3,rogue broker (man-in-the-middle),network only,client refuses the rogue broker,plain MQTT has no server identity: any broker on the address is accepted,NO,none (no TLS)

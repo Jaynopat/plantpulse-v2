@@ -166,8 +166,8 @@
     "type": "function",
     "z": "pp2_tab",
     "name": "Prepare reset",
-    "func": "// PlantPulse v2 - Phase 4 - node \"Prepare reset\" (A. EDGE, start of a replay)\n// Builds POST /admin/reset so the decision service forgets history, duplicates and alerts\n// from the previous replay. Needs the ADMIN key (header X-Admin-Key), read from the\n// environment (config/nodered.env) - never stored in the flow file.\nconst base = env.get(\"PP_API_URL\");\nconst adminKey = env.get(\"PP_ADMIN_KEY\");\nif (!base || !adminKey) {\n    node.error(\"PP_API_URL / PP_ADMIN_KEY not set - start Node-RED with scripts/start-nodered.ps1\", msg);\n    return null;\n}\nmsg.url = base.replace(/\\/$/, \"\") + \"/admin/reset\";\nmsg.headers = { \"X-Admin-Key\": adminKey };\nmsg.payload = \"\";\nnode.status({ fill: \"blue\", shape: \"dot\", text: \"resetting decision service\" });\nreturn msg;\n",
-    "outputs": 1,
+    "func": "// PlantPulse v2 - Phase 4 - node \"Prepare reset\" (A. EDGE, start of a replay)\n// Output 1: {reset: true} to the \"5 msg/s\" node, which EMPTIES its queue (Phase 7 fix: before, every\n//           click on Start replay added another full copy of the CSV behind the old one, so the 2015\n//           clock jumped backwards when the next copy started).\n// Output 2: POST /admin/reset so the decision service forgets history, duplicates and alerts\n//           from the previous replay. Needs the ADMIN key (header X-Admin-Key), read from the\n//           environment (config/nodered.env) - never stored in the flow file.\nconst base = env.get(\"PP_API_URL\");\nconst adminKey = env.get(\"PP_ADMIN_KEY\");\nif (!base || !adminKey) {\n    node.error(\"PP_API_URL / PP_ADMIN_KEY not set - start Node-RED with scripts/start-nodered.ps1\", msg);\n    return null;\n}\nmsg.url = base.replace(/\\/$/, \"\") + \"/admin/reset\";\nmsg.headers = { \"X-Admin-Key\": adminKey };\nmsg.payload = \"\";\nnode.status({ fill: \"blue\", shape: \"dot\", text: \"replay queue cleared, resetting decision service\" });\nreturn [{ reset: true }, msg];\n",
+    "outputs": 2,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
@@ -176,6 +176,9 @@
     "x": 320,
     "y": 100,
     "wires": [
+      [
+        "pp2_delay"
+      ],
       [
         "pp2_http_reset"
       ]
