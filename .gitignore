@@ -34,3 +34,6 @@ mlruns/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Office lock files (created while a deck is open in PowerPoint)
+~$*

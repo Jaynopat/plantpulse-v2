@@ -1,5 +1,14 @@
 # PlantPulse v2 - Changelog
 
+## Solution overview deck (2026-11-03)
+- `docs/presentation/build_overview.py` builds a SEPARATE `PlantPulse_v2_overview.pptx` (16 slides: title + 15
+  content slides of no more than 1 minute each, notes on every slide): at a glance, architecture with tool names,
+  one slide per tool (what it is, its job, why chosen, alternatives considered) for MQTT/HiveMQ, Node-RED, FastAPI,
+  TimescaleDB, Grafana/Prometheus, Docker + security toolkit; data and features; LightGBM and why; training and
+  trust pipeline; decisions and alerts; security threat/control table; results; summary.
+- Re-uses build_presentation.py helpers and facts without modifying it (the committed final deck is unchanged).
+  `.gitignore`: Office lock files (`~$*`).
+
 ## Capstone presentation (2026-11-03)
 - `docs/presentation/build_presentation.py` builds `PlantPulse_v2_presentation.pptx` (24 slides, 16:9, about 15 min,
   speaker notes with timings on every slide): introduction, background (v1 -> v2, tools, architecture diagram,
