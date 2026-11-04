@@ -1,5 +1,12 @@
 # PlantPulse v2 - Changelog
 
+## Final verification run (2026-11-03)
+- One uninterrupted run of pytest + `check_phase.py 1..8` on the live stack, recorded unedited in
+  `docs/FINAL_CHECKS.md`: pytest 80 passed; P1 16/16, P2 8/8, P3 8/8, P5 8/8, P6 7/7, P7 3/3, P8 5/5.
+- P4 was 7/9 in the sequence (expected: P3's last check resets the service, so there is no telemetry yet);
+  after pressing 'Start replay v2' P4 was 9/9 (268 predictions, production model, 0 OUT_OF_ORDER).
+- Secrets not rotated (would invalidate signed model bundles and recorded results; rotate after the defence).
+
 ## Phase 8 - Containerised decision service (2026-11-03)
 
 ### Built
