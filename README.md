@@ -40,6 +40,11 @@ python scripts/check_phase.py 5
 docker compose -f docker-compose.yml -f docker-compose.secure.yml --profile monitoring up -d
 python scripts/drift_report.py
 python scripts/check_phase.py 6
+
+# Phase 8: the decision service in a hardened container (stop local uvicorn first)
+docker compose -f docker-compose.yml -f docker-compose.secure.yml --profile monitoring --profile container up -d --build
+python scripts/check_phase.py 3
+python scripts/check_phase.py 8
 ```
 
 Grafana: http://localhost:3000, user `admin`, password = `GRAFANA_ADMIN_PASSWORD` in `.env`.

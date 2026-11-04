@@ -1,4 +1,4 @@
-"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-7 (later phases add checks).
+"""Automated "done when" checks for each PlantPulse v2 phase. Phases 1-8.
 Phase 3 needs the API running:  uvicorn api.app:app --host 127.0.0.1 --port 8000
 Phase 4 also needs Node-RED (scripts/start-nodered.ps1) and a replay started. [INFO] lines are
 information, not pass/fail.
@@ -1123,6 +1123,98 @@ def p7_resilience():
     return ", ".join(f"{r['id']} {r['result']}" for r in rows)
 
 
+# =========================================================================== Phase 8
+API_CONTAINER = "pp2-api"
+API_IMAGE = "plantpulse-v2-api:phase8"
+API_ENV_ALLOWED = {"PP_MODEL_SIGNING_KEY", "PP_API_KEY", "PP_ADMIN_KEY", "PP_METRICS_TOKEN", "PP_FEEDBACK_KEY",
+                   "PP_API_PASSWORD", "PP_API_URL", "PP_DB_HOST", "PP_DB_PORT", "POSTGRES_DB"}
+IMAGE_ENV = {"PATH", "LANG", "GPG_KEY", "PYTHON_VERSION", "PYTHON_SHA256", "PYTHONDONTWRITEBYTECODE",
+             "PYTHONUNBUFFERED", "PIP_NO_CACHE_DIR", "MPLCONFIGDIR", "HOSTNAME", "HOME"}
+
+
+def _inspect(name: str) -> dict:
+    import json
+    out = subprocess.run(["docker", "inspect", name], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, (f"{name} not found - start: docker compose -f docker-compose.yml -f "
+                                 "docker-compose.secure.yml --profile container up -d --build")
+    return json.loads(out.stdout)[0]
+
+
+@check("API runs in the container: healthy, uid 10001, read-only filesystem, no capabilities, 127.0.0.1 only")
+def p8_container():
+    c = _inspect(API_CONTAINER)
+    st, hc = c["State"], c["HostConfig"]
+    assert st["Running"], f"container state: {st['Status']}"
+    assert st.get("Health", {}).get("Status") == "healthy", f"health: {st.get('Health', {}).get('Status')}"
+    assert c["Config"]["User"] == "10001", f"user: {c['Config']['User']!r}"
+    assert hc["ReadonlyRootfs"] is True, "root filesystem is writable"
+    assert hc["CapDrop"] == ["ALL"], f"cap_drop: {hc['CapDrop']}"
+    assert any("no-new-privileges" in o for o in hc.get("SecurityOpt") or []), "no-new-privileges missing"
+    binds = [b["HostIp"] for b in hc["PortBindings"].get("8000/tcp", [])]
+    assert binds == ["127.0.0.1"], f"port 8000 bound to {binds}"
+    mounts = {m["Destination"]: m["RW"] for m in c["Mounts"]}
+    assert mounts.get("/app/models") is False, f"models mount: {mounts}"
+    return "healthy; user 10001; read-only rootfs; cap_drop ALL; no-new-privileges; 127.0.0.1:8000; models mounted ro"
+
+
+@check("inside the container: cannot write files, runs as uid 10001")
+def p8_enforced():
+    code = ("import os\ntry:\n    open('/app/x', 'w')\n    print('WRITABLE')\nexcept OSError as e:\n"
+            "    print('refused:', e.strerror)\nprint('uid', os.getuid())")
+    out = subprocess.run(["docker", "exec", API_CONTAINER, "python", "-c", code], capture_output=True, text=True,
+                         timeout=60).stdout.strip().splitlines()
+    assert out and out[0].startswith("refused"), f"write test: {out}"
+    assert out[-1] == "uid 10001", f"process uid: {out[-1]}"
+    return f"write to /app {out[0]}; {out[-1]}"
+
+
+@check("container gets ONLY the 10 variables the API needs (no superuser password, no HMAC master)")
+def p8_env_minimal():
+    names = {e.split("=", 1)[0] for e in _inspect(API_CONTAINER)["Config"]["Env"]}
+    extra = sorted(names - API_ENV_ALLOWED - IMAGE_ENV)
+    missing = sorted(API_ENV_ALLOWED - names)
+    assert not extra, f"unexpected variables in the container: {extra}"
+    assert not missing, f"missing variables: {missing}"
+    for forbidden in ("POSTGRES_PASSWORD", "PP_HMAC_MASTER", "PP_INGEST_PASSWORD", "PP_READONLY_PASSWORD",
+                      "NODE_RED_CREDENTIAL_SECRET", "PP_MQTT_EDGE_PASSWORD", "PP_BROKER_KEYSTORE_PASSWORD"):
+        assert forbidden not in names, f"{forbidden} reached the container"
+    return f"{len(API_ENV_ALLOWED)} API variables (names only checked, values not printed), nothing else from .env"
+
+
+@check("image contains no secrets and no model files (.dockerignore)")
+def p8_image_clean():
+    code = ("import os\nbad = []\nfor root, dirs, files in os.walk('/app'):\n    for f in files:\n"
+            "        p = os.path.join(root, f)\n"
+            "        if f in ('.env', 'nodered.env', 'metrics_token') or f.endswith(('.key', '.p12', '.pem')) "
+            "or '/models' in p:\n            bad.append(p)\nprint(len(bad), bad[:5])")
+    out = subprocess.run(["docker", "run", "--rm", "--entrypoint", "python", API_IMAGE, "-c", code],
+                         capture_output=True, text=True, timeout=120).stdout.strip()
+    assert out.startswith("0 "), f"found in the image: {out}"
+    return "0 secret / model files under /app in the image"
+
+
+@check("decision service answering on 127.0.0.1:8000 is the container (model verified at its startup)")
+def p8_serving():
+    import datetime as dt
+    import json
+    c = _inspect(API_CONTAINER)
+    started = dt.datetime.fromisoformat(c["State"]["StartedAt"][:26].rstrip("Z") + "+00:00")
+    with urllib.request.urlopen("http://127.0.0.1:8000/ready", timeout=5) as r:  # nosec B310 - fixed local URL
+        ready = json.loads(r.read().decode())
+    from plantpulse.model import load_registry
+    assert ready["model_version"] == load_registry(MODELS)["production"], ready
+    assert ready["db"] is True, f"API in the container cannot reach the database: {ready}"
+    logs = subprocess.run(["docker", "logs", API_CONTAINER], capture_output=True, text=True, timeout=30)
+    text = logs.stdout + logs.stderr
+    assert "Application startup complete" in text, "no uvicorn startup line in the container log"
+    with connect("admin") as conn, conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM audit_log WHERE action = 'startup' AND at >= %s", (started,))
+        n = cur.fetchone()[0]
+    conn.close()
+    assert n >= 1, "no startup audit entry since the container started"
+    return f"model {ready['model_version']}, db connected, startup audited at container start {started:%H:%M:%S} UTC"
+
+
 PHASES = {
     1: [p1_env, p1_nodered_env, p1_gitignore, p1_ports_local, p1_tables, p1_hypertables,
         p1_roles_login, p1_public, p1_ingest_no_alerts, p1_ingest_insert, p1_api_no_failures,
@@ -1135,6 +1227,7 @@ PHASES = {
     5: [p5_certs, p5_rbac_file, p5_ports, p5_tls, p5_auth, p5_rbac_live, p5_nodered_tls, p5_replay_tls],
     6: [p6_datasources, p6_dashboard, p6_panel_queries, p6_prometheus, p6_drift, p6_ci, p6_broker_still_secure],
     7: [p7_files, p7_traceable, p7_resilience],
+    8: [p8_container, p8_enforced, p8_env_minimal, p8_image_clean, p8_serving],
 }
 
 

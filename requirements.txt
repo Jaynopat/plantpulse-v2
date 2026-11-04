@@ -13,6 +13,7 @@ python-dotenv==1.2.4
 psycopg2-binary==2.9.10
 fastapi==0.146.0
 starlette==1.9.0        # pinned explicitly: the fixes are in starlette
+python-multipart==0.0.32  # Phase 8: needed by the /feedback form; fastapi 0.111 pulled it in, 0.146 does not
 uvicorn==0.30.6
 prometheus-client==0.21.0
 paho-mqtt==1.6.1

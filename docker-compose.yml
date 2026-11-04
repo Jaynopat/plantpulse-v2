@@ -68,6 +68,45 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Phase 8 (optional profile): the decision service in a hardened container.
+  # Start (keep BOTH files so HiveMQ stays on TLS):
+  #   docker compose -f docker-compose.yml -f docker-compose.secure.yml --profile container up -d --build
+  # Stop local uvicorn first - both use 127.0.0.1:8000.
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: plantpulse-v2-api:phase8
+    container_name: pp2-api
+    profiles: ["container"]
+    # ONLY what the API reads (api/app.py Settings.from_env + plantpulse/config.py db_params) - not the whole
+    # .env: no database superuser password, no HMAC master key, no Node-RED or broker secrets.
+    environment:
+      PP_MODEL_SIGNING_KEY: ${PP_MODEL_SIGNING_KEY:?Run python scripts/gen_secrets.py first}
+      PP_API_KEY: ${PP_API_KEY:?Run python scripts/gen_secrets.py first}
+      PP_ADMIN_KEY: ${PP_ADMIN_KEY:?Run python scripts/gen_secrets.py first}
+      PP_METRICS_TOKEN: ${PP_METRICS_TOKEN:?Run python scripts/gen_secrets.py first}
+      PP_FEEDBACK_KEY: ${PP_FEEDBACK_KEY:?Run python scripts/gen_secrets.py first}
+      PP_API_PASSWORD: ${PP_API_PASSWORD:?Run python scripts/gen_secrets.py first}
+      PP_API_URL: http://127.0.0.1:8000     # public URL used in the e-mail feedback links (browser on this PC)
+      PP_DB_HOST: timescaledb               # the database's name on the Docker network
+      PP_DB_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-plantpulse}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./models:/app/models:ro             # signed model bundles + registry.json; verified before loading
+    read_only: true                         # the container cannot change its own files
+    tmpfs:
+      - /tmp
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    restart: unless-stopped
+
   # Phase 6 (optional profile): docker compose --profile monitoring up -d
   # Scrapes the decision service's /metrics (bearer token from a git-ignored file written by
   # scripts/gen_secrets.py). host.docker.internal reaches the API on the host even though uvicorn

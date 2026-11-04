@@ -1,5 +1,35 @@
 # PlantPulse v2 - Changelog
 
+## Phase 8 - Containerised decision service (2026-11-03)
+
+### Built
+- `api/Dockerfile`: python:3.12-slim + libgomp1 (LightGBM), the pinned requirements.txt, code + config only,
+  non-root uid 10001, HEALTHCHECK on /health (Python urllib - no curl in slim), uvicorn on 0.0.0.0 INSIDE the
+  container (published on 127.0.0.1 only). Image 861 MB.
+- `.dockerignore`: .env, nodered.env, metrics_token, broker/, data/, models/, .venv/, nodered/userdir/, .git/,
+  keys/certificates are never in the build context.
+- `docker-compose.yml` service `api`, profile `container`: read_only + tmpfs /tmp, cap_drop ALL,
+  no-new-privileges, 127.0.0.1:8000, `./models` mounted read-only, ONLY the 10 variables the API reads
+  (PP_DB_HOST=timescaledb), waits for a healthy database. Node-RED / Prometheus URLs unchanged.
+- `scripts/check_phase.py` Phase 8: container hardening, write refused + uid inside, environment whitelist
+  (names only), image free of secrets / model files, serving model verified + startup audited.
+- Command note: the guide's `docker compose --profile container up -d --build` alone would recreate HiveMQ on
+  plain 1883; always pass both compose files.
+
+### Bug found by the container and fixed
+- First start crash-looped: `Form data requires "python-multipart"`. fastapi 0.111 installed it automatically;
+  after the Phase 6 upgrade to 0.146 it is no longer a dependency, but the local .venv still had the old copy, so
+  pytest and local uvicorn kept working. Added `python-multipart==0.0.32` to requirements.txt (latest release
+  at least 2 weeks old; local .venv had 0.0.33 -> aligned to 0.0.32); pip-audit: no known vulnerabilities.
+
+### Test results
+- `check_phase 8`: **5/5 PASS** (healthy, uid 10001, read-only rootfs - write refused, cap_drop ALL,
+  no-new-privileges, 127.0.0.1:8000, models ro; 10 variables only; 0 secret/model files in the image; model
+  20261102-005351-v2 verified at container start, db connected).
+- `check_phase 3` against the container: **8/8 PASS**. `check_phase 4` with a replay through the container:
+  **9/9 PASS** (233 predictions, production model, 38 features). check_phase 6 Prometheus target up via
+  host.docker.internal; 8000 not reachable from the LAN address. pytest: all 80 tests pass.
+
 ## Phase 7 - Security experiments (2026-11-03)
 
 ### Built

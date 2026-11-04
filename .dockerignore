@@ -1,0 +1,23 @@
+# PlantPulse v2 - Phase 8 - keep secrets, data and local state OUT of the Docker build context,
+# so nothing secret can end up inside an image layer (api/Dockerfile copies only code + config).
+.env
+.env.*
+!.env.example
+config/nodered.env
+monitoring/metrics_token
+broker/
+data/
+models/
+mlruns/
+.venv/
+nodered/userdir/
+experiments/results/
+.git/
+.github/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.key
+*.pem
+*.p12
+*.jks

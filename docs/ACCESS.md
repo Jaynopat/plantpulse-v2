@@ -71,7 +71,18 @@ docker compose -f docker-compose.yml -f docker-compose.secure.yml --profile moni
 python scripts/drift_report.py        # after a replay: writes drift_metrics (Grafana "Feature drift")
 ```
 
-**Start the API** (keep this terminal open while Node-RED runs):
+**Run the API in Docker instead (Phase 8)** - stop local uvicorn first (both use 127.0.0.1:8000):
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.secure.yml --profile monitoring --profile container up -d --build
+docker logs pp2-api --tail 20          # "Model verified and loaded ..." + "Application startup complete"
+docker stop pp2-api                    # back to local uvicorn (below)
+```
+
+The container gets only the 10 variables the API needs (listed in docker-compose.yml), runs as uid 10001
+with a read-only filesystem; same URL, same keys as below.
+
+**Start the API locally** (keep this terminal open while Node-RED runs):
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
