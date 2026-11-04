@@ -1,5 +1,18 @@
 # PlantPulse v2 - Changelog
 
+## Capstone presentation (2026-11-03)
+- `docs/presentation/build_presentation.py` builds `PlantPulse_v2_presentation.pptx` (24 slides, 16:9, about 15 min,
+  speaker notes with timings on every slide): introduction, background (v1 -> v2, tools, architecture diagram,
+  decision service), related work (industry practice, ISO 13374 / IEC 62443 mapping, research), methodology,
+  results, technical challenges, future work, summary, references, Q&A, appendix (evaluation.png).
+- Every project number is read from code-produced files (models/*/metadata.json, experiments/results/*.csv,
+  docs/FINAL_CHECKS.md, CHANGELOG, data row counts); the real-alert slide uses
+  `evidence_example_alert.json`, exported read-only by `export_alert_evidence.py` (M037 comp4: alert 22 h before
+  the failure). Traceability check: every slide number found in those files (except standard IDs, citation years,
+  the computed row count and rounded values).
+- Calibration claim deliberately worded "tracks real failure rates" - the test-month calibration curve is noisy in
+  the middle range (appendix). python-pptx 1.0.2 added to requirements-dev.txt (docs only).
+
 ## Final verification run (2026-11-03)
 - One uninterrupted run of pytest + `check_phase.py 1..8` on the live stack, recorded unedited in
   `docs/FINAL_CHECKS.md`: pytest 80 passed; P1 16/16, P2 8/8, P3 8/8, P5 8/8, P6 7/7, P7 3/3, P8 5/5.

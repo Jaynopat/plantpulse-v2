@@ -4,3 +4,5 @@ pytest==8.3.3
 httpx==0.27.2
 pip-audit==2.7.3
 bandit==1.7.10
+# docs only: builds docs/presentation/PlantPulse_v2_presentation.pptx (not used by the running system)
+python-pptx==1.0.2
