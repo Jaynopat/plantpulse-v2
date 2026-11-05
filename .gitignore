@@ -37,3 +37,9 @@ Thumbs.db
 
 # Office lock files (created while a deck is open in PowerPoint)
 ~$*
+# Thesis build intermediates (scripts/build_report.ps1); final .docx/.pdf in docs/report/build are kept
+docs/report/build/_md/
+docs/report/build/_pandoc_raw.docx
+docs/report/build/_pandoc_default_reference.docx
+# Thesis evidence files (generated numbers the report cites) must be committed
+!docs/report/data/

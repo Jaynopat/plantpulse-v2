@@ -1,0 +1,395 @@
+{
+  "model_version": "20261102-005351-v2",
+  "rows": "TEST rows (t >= 2015-11-01) whose calibrated probability for that component is >= its warning threshold",
+  "measure": "mean |LightGBM pred_contrib| (log-odds), bias excluded",
+  "components": {
+    "comp1": {
+      "rows_used": 738,
+      "warning_threshold": 0.085,
+      "top_features": [
+        {
+          "feature": "volt_mean_24h",
+          "mean_abs_contribution": 11.226362026219835
+        },
+        {
+          "feature": "error1_count_24h",
+          "mean_abs_contribution": 7.284189161720636
+        },
+        {
+          "feature": "hours_since_comp2",
+          "mean_abs_contribution": 2.2239236263306883
+        },
+        {
+          "feature": "volt_mean_168h",
+          "mean_abs_contribution": 2.209019286333715
+        },
+        {
+          "feature": "hours_since_comp1",
+          "mean_abs_contribution": 1.9245489431335165
+        },
+        {
+          "feature": "hours_since_comp4",
+          "mean_abs_contribution": 1.6916404567109469
+        },
+        {
+          "feature": "hours_since_comp3",
+          "mean_abs_contribution": 1.2541245940848103
+        },
+        {
+          "feature": "volt_mean_3h",
+          "mean_abs_contribution": 0.9057476665090937
+        },
+        {
+          "feature": "volt_std_168h",
+          "mean_abs_contribution": 0.24577338895844492
+        },
+        {
+          "feature": "rotate_std_24h",
+          "mean_abs_contribution": 0.17327165288326993
+        },
+        {
+          "feature": "is_model2",
+          "mean_abs_contribution": 0.14202693993046916
+        },
+        {
+          "feature": "volt_std_24h",
+          "mean_abs_contribution": 0.12856542096322418
+        }
+      ]
+    },
+    "comp2": {
+      "rows_used": 1147,
+      "warning_threshold": 0.055,
+      "top_features": [
+        {
+          "feature": "rotate_mean_24h",
+          "mean_abs_contribution": 10.968257210493018
+        },
+        {
+          "feature": "error3_count_24h",
+          "mean_abs_contribution": 5.8072926049304545
+        },
+        {
+          "feature": "error2_count_24h",
+          "mean_abs_contribution": 4.768345736161226
+        },
+        {
+          "feature": "hours_since_comp2",
+          "mean_abs_contribution": 2.8423644484617894
+        },
+        {
+          "feature": "rotate_mean_168h",
+          "mean_abs_contribution": 1.4737561617460713
+        },
+        {
+          "feature": "hours_since_comp4",
+          "mean_abs_contribution": 1.1835450809458135
+        },
+        {
+          "feature": "hours_since_comp1",
+          "mean_abs_contribution": 1.1616060789411238
+        },
+        {
+          "feature": "hours_since_comp3",
+          "mean_abs_contribution": 0.98792616381783
+        },
+        {
+          "feature": "rotate_mean_3h",
+          "mean_abs_contribution": 0.8372183151910201
+        },
+        {
+          "feature": "rotate_std_168h",
+          "mean_abs_contribution": 0.578137248846075
+        },
+        {
+          "feature": "rotate_std_24h",
+          "mean_abs_contribution": 0.21345073063695882
+        },
+        {
+          "feature": "volt_std_168h",
+          "mean_abs_contribution": 0.1908140697058401
+        }
+      ]
+    },
+    "comp3": {
+      "rows_used": 460,
+      "warning_threshold": 0.06,
+      "top_features": [
+        {
+          "feature": "pressure_mean_24h",
+          "mean_abs_contribution": 9.40042961611747
+        },
+        {
+          "feature": "error4_count_24h",
+          "mean_abs_contribution": 8.430239908977406
+        },
+        {
+          "feature": "pressure_mean_3h",
+          "mean_abs_contribution": 3.922761976206649
+        },
+        {
+          "feature": "hours_since_comp4",
+          "mean_abs_contribution": 2.2158661204214334
+        },
+        {
+          "feature": "hours_since_comp3",
+          "mean_abs_contribution": 2.128289847109287
+        },
+        {
+          "feature": "is_model3",
+          "mean_abs_contribution": 1.9587950112550587
+        },
+        {
+          "feature": "is_model4",
+          "mean_abs_contribution": 1.505815173647761
+        },
+        {
+          "feature": "pressure_mean_168h",
+          "mean_abs_contribution": 1.1804039742131167
+        },
+        {
+          "feature": "hours_since_comp1",
+          "mean_abs_contribution": 1.0405928628537198
+        },
+        {
+          "feature": "pressure_std_168h",
+          "mean_abs_contribution": 1.002750545876262
+        },
+        {
+          "feature": "hours_since_comp2",
+          "mean_abs_contribution": 0.8412374296870303
+        },
+        {
+          "feature": "is_model1",
+          "mean_abs_contribution": 0.3675662769077123
+        }
+      ]
+    },
+    "comp4": {
+      "rows_used": 693,
+      "warning_threshold": 0.09,
+      "top_features": [
+        {
+          "feature": "error5_count_24h",
+          "mean_abs_contribution": 9.733904814218585
+        },
+        {
+          "feature": "vibration_mean_24h",
+          "mean_abs_contribution": 8.588951162327708
+        },
+        {
+          "feature": "hours_since_comp4",
+          "mean_abs_contribution": 2.8727374331262183
+        },
+        {
+          "feature": "age",
+          "mean_abs_contribution": 2.3700235091916233
+        },
+        {
+          "feature": "vibration_mean_3h",
+          "mean_abs_contribution": 2.136747866677687
+        },
+        {
+          "feature": "vibration_mean_168h",
+          "mean_abs_contribution": 1.9205050571140783
+        },
+        {
+          "feature": "hours_since_comp2",
+          "mean_abs_contribution": 1.3214303213294962
+        },
+        {
+          "feature": "hours_since_comp3",
+          "mean_abs_contribution": 1.2132259428970549
+        },
+        {
+          "feature": "hours_since_comp1",
+          "mean_abs_contribution": 0.779952247316759
+        },
+        {
+          "feature": "vibration_std_168h",
+          "mean_abs_contribution": 0.4909807480709894
+        },
+        {
+          "feature": "pressure_mean_168h",
+          "mean_abs_contribution": 0.1460460756208024
+        },
+        {
+          "feature": "rotate_std_168h",
+          "mean_abs_contribution": 0.12866384163566852
+        }
+      ]
+    }
+  },
+  "calibration_bins_test": {
+    "comp1": [
+      {
+        "bin": "[0.0, 0.1)",
+        "mean_predicted": 3.9381806724753475e-05,
+        "observed_frequency": 0.00011615036689851192,
+        "rows": 146362
+      },
+      {
+        "bin": "[0.2, 0.3)",
+        "mean_predicted": 0.2857142857142857,
+        "observed_frequency": 0.5862068965517241,
+        "rows": 29
+      },
+      {
+        "bin": "[0.3, 0.4)",
+        "mean_predicted": 0.34539129375726857,
+        "observed_frequency": 1.0,
+        "rows": 4
+      },
+      {
+        "bin": "[0.4, 0.5)",
+        "mean_predicted": 0.4284455525398198,
+        "observed_frequency": 0.7,
+        "rows": 10
+      },
+      {
+        "bin": "[0.8, 0.9)",
+        "mean_predicted": 0.8235294117647058,
+        "observed_frequency": 0.9,
+        "rows": 10
+      },
+      {
+        "bin": "[0.9, 1.0]",
+        "mean_predicted": 0.9836320578700867,
+        "observed_frequency": 0.9722627737226277,
+        "rows": 685
+      }
+    ],
+    "comp2": [
+      {
+        "bin": "[0.0, 0.1)",
+        "mean_predicted": 5.0447018112258296e-05,
+        "observed_frequency": 3.42576034750913e-05,
+        "rows": 145953
+      },
+      {
+        "bin": "[0.1, 0.2)",
+        "mean_predicted": 0.12046143556822042,
+        "observed_frequency": 0.0,
+        "rows": 1
+      },
+      {
+        "bin": "[0.3, 0.4)",
+        "mean_predicted": 0.3671264878626551,
+        "observed_frequency": 0.0,
+        "rows": 1
+      },
+      {
+        "bin": "[0.4, 0.5)",
+        "mean_predicted": 0.4745189856326679,
+        "observed_frequency": 1.0,
+        "rows": 1
+      },
+      {
+        "bin": "[0.5, 0.6)",
+        "mean_predicted": 0.6000000000000001,
+        "observed_frequency": 0.23636363636363636,
+        "rows": 55
+      },
+      {
+        "bin": "[0.6, 0.7)",
+        "mean_predicted": 0.6855167981550243,
+        "observed_frequency": 0.5918367346938775,
+        "rows": 49
+      },
+      {
+        "bin": "[0.7, 0.8)",
+        "mean_predicted": 0.7819427618160939,
+        "observed_frequency": 0.85,
+        "rows": 20
+      },
+      {
+        "bin": "[0.8, 0.9)",
+        "mean_predicted": 0.8858714050784244,
+        "observed_frequency": 0.6923076923076923,
+        "rows": 13
+      },
+      {
+        "bin": "[0.9, 1.0]",
+        "mean_predicted": 0.9905810497693573,
+        "observed_frequency": 0.9821251241310824,
+        "rows": 1007
+      }
+    ],
+    "comp3": [
+      {
+        "bin": "[0.0, 0.1)",
+        "mean_predicted": 3.225507249420563e-05,
+        "observed_frequency": 2.727768685215494e-05,
+        "rows": 146640
+      },
+      {
+        "bin": "[0.5, 0.6)",
+        "mean_predicted": 0.5468624871279676,
+        "observed_frequency": 0.6666666666666666,
+        "rows": 15
+      },
+      {
+        "bin": "[0.8, 0.9)",
+        "mean_predicted": 0.84375,
+        "observed_frequency": 0.9333333333333333,
+        "rows": 15
+      },
+      {
+        "bin": "[0.9, 1.0]",
+        "mean_predicted": 0.9749202769241603,
+        "observed_frequency": 0.9720930232558139,
+        "rows": 430
+      }
+    ],
+    "comp4": [
+      {
+        "bin": "[0.0, 0.1)",
+        "mean_predicted": 1.7023495288072372e-05,
+        "observed_frequency": 0.0,
+        "rows": 146408
+      },
+      {
+        "bin": "[0.1, 0.2)",
+        "mean_predicted": 0.14334655545406474,
+        "observed_frequency": 0.0,
+        "rows": 25
+      },
+      {
+        "bin": "[0.2, 0.3)",
+        "mean_predicted": 0.2,
+        "observed_frequency": 0.0,
+        "rows": 9
+      },
+      {
+        "bin": "[0.4, 0.5)",
+        "mean_predicted": 0.4631909186201335,
+        "observed_frequency": 0.0,
+        "rows": 3
+      },
+      {
+        "bin": "[0.6, 0.7)",
+        "mean_predicted": 0.6451946828497493,
+        "observed_frequency": 0.44776119402985076,
+        "rows": 67
+      },
+      {
+        "bin": "[0.7, 0.8)",
+        "mean_predicted": 0.7506723864461261,
+        "observed_frequency": 0.8666666666666667,
+        "rows": 15
+      },
+      {
+        "bin": "[0.8, 0.9)",
+        "mean_predicted": 0.8734226757279959,
+        "observed_frequency": 1.0,
+        "rows": 1
+      },
+      {
+        "bin": "[0.9, 1.0]",
+        "mean_predicted": 0.9882030387719315,
+        "observed_frequency": 0.9842657342657343,
+        "rows": 572
+      }
+    ]
+  }
+}

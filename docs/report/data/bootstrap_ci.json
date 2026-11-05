@@ -1,0 +1,149 @@
+{
+  "script": "docs/report/figure_scripts/bootstrap_ci.py",
+  "production_model_version": "20261102-005351-v2",
+  "method": "machine-level percentile bootstrap",
+  "resamples": 1000,
+  "seed": 42,
+  "machines_in_test": 100,
+  "test_rows": 147100,
+  "resamples_with_a_component_without_positives": 0,
+  "production_model": {
+    "pr_auc": {
+      "comp1": {
+        "point_estimate_full_test": 0.9808236837850326,
+        "ci95_low": 0.9725657251023058,
+        "ci95_high": 0.9880118071999094,
+        "bootstrap_mean": 0.9809238098789128,
+        "bootstrap_sd": 0.003955252373034325,
+        "valid_resamples": 1000
+      },
+      "comp2": {
+        "point_estimate_full_test": 0.9913939423944584,
+        "ci95_low": 0.9875481886567481,
+        "ci95_high": 0.9947191955887346,
+        "bootstrap_mean": 0.9914311921198701,
+        "bootstrap_sd": 0.0018483205466199545,
+        "valid_resamples": 1000
+      },
+      "comp3": {
+        "point_estimate_full_test": 0.9902495225486968,
+        "ci95_low": 0.9844513616709278,
+        "ci95_high": 0.9953805251299017,
+        "bootstrap_mean": 0.9905201293544547,
+        "bootstrap_sd": 0.0028508792720516756,
+        "valid_resamples": 1000
+      },
+      "comp4": {
+        "point_estimate_full_test": 0.996057909993851,
+        "ci95_low": 0.9942992262743428,
+        "ci95_high": 0.9974450254255556,
+        "bootstrap_mean": 0.9960877607223304,
+        "bootstrap_sd": 0.0008005339542878063,
+        "valid_resamples": 1000
+      }
+    },
+    "mean_pr_auc": {
+      "point_estimate_full_test": 0.9896312646805097,
+      "ci95_low": 0.9868407993110309,
+      "ci95_high": 0.9922948127500758,
+      "bootstrap_mean": 0.989740723018892,
+      "bootstrap_sd": 0.0013619617087245893,
+      "valid_resamples": 1000
+    },
+    "false_alarms_per_machine_month_total": {
+      "point_estimate_full_test": 0.1738103331067301,
+      "ci95_low": 0.08938817131203262,
+      "ci95_high": 0.273130523453433,
+      "bootstrap_mean": 0.17539449014276,
+      "bootstrap_sd": 0.04702549068543858,
+      "valid_resamples": 1000
+    },
+    "false_alarms_per_machine_month": {
+      "comp1": {
+        "point_estimate_full_test": 0.009932019034670291,
+        "ci95_low": 0.0,
+        "ci95_high": 0.029796057104010877,
+        "bootstrap_mean": 0.009703582596872875,
+        "bootstrap_sd": 0.010155539324557778,
+        "valid_resamples": 1000
+      },
+      "comp2": {
+        "point_estimate_full_test": 0.07449014276002719,
+        "ci95_low": 0.029796057104010877,
+        "ci95_high": 0.12924039768864706,
+        "bootstrap_mean": 0.07510592794017676,
+        "bootstrap_sd": 0.025943260699921932,
+        "valid_resamples": 1000
+      },
+      "comp3": {
+        "point_estimate_full_test": 0.009932019034670291,
+        "ci95_low": 0.0,
+        "ci95_high": 0.02483004758667573,
+        "bootstrap_mean": 0.009733378653976886,
+        "bootstrap_sd": 0.006834885965549289,
+        "valid_resamples": 1000
+      },
+      "comp4": {
+        "point_estimate_full_test": 0.07945615227736233,
+        "ci95_low": 0.014898028552005439,
+        "ci95_high": 0.16884432358939497,
+        "bootstrap_mean": 0.08085160095173352,
+        "bootstrap_sd": 0.03843766720348247,
+        "valid_resamples": 1000
+      }
+    }
+  },
+  "rule_baseline": {
+    "false_alarms_per_machine_month_total": {
+      "point_estimate_full_test": 2.2645003399048265,
+      "ci95_low": 2.0509619306594153,
+      "ci95_high": 2.487970768184908,
+      "bootstrap_mean": 2.266109326988443,
+      "bootstrap_sd": 0.10838210197522613,
+      "valid_resamples": 1000
+    },
+    "false_alarms_per_machine_month": {
+      "comp1": {
+        "point_estimate_full_test": 0.576057104010877,
+        "ci95_low": 0.48170292318150915,
+        "ci95_high": 0.6705354350781779,
+        "bootstrap_mean": 0.5749596159075459,
+        "bootstrap_sd": 0.04984273093367566,
+        "valid_resamples": 1000
+      },
+      "comp2": {
+        "point_estimate_full_test": 1.0130659415363699,
+        "ci95_low": 0.8789836845683209,
+        "ci95_high": 1.152114208021754,
+        "bootstrap_mean": 1.0131304996600952,
+        "bootstrap_sd": 0.07069817141549176,
+        "valid_resamples": 1000
+      },
+      "comp3": {
+        "point_estimate_full_test": 0.5661250849762066,
+        "ci95_low": 0.4668048946295037,
+        "ci95_high": 0.6753772943575799,
+        "bootstrap_mean": 0.5690004044867437,
+        "bootstrap_sd": 0.05323475891379856,
+        "valid_resamples": 1000
+      },
+      "comp4": {
+        "point_estimate_full_test": 0.10925220938137321,
+        "ci95_low": 0.0645581237253569,
+        "ci95_high": 0.15891230455472466,
+        "bootstrap_mean": 0.10901880693405847,
+        "bootstrap_sd": 0.023778692464431633,
+        "valid_resamples": 1000
+      }
+    }
+  },
+  "paired_difference_model_minus_rule_fa_per_machine_month_total": {
+    "point_estimate_full_test": -2.0906900067980962,
+    "ci95_low": -2.334024473147519,
+    "ci95_high": -1.857287559483345,
+    "bootstrap_mean": -2.090714836845683,
+    "bootstrap_sd": 0.12058106727827973,
+    "valid_resamples": 1000
+  },
+  "seconds": 64.5
+}

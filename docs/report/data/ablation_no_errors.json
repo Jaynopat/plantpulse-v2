@@ -1,0 +1,604 @@
+{
+  "script": "docs/report/figure_scripts/ablation_no_errors.py",
+  "production_model_version": "20261102-005351-v2",
+  "config_source": "models/20261102-005351-v2/metadata.json config snapshot",
+  "test_rows": 147100,
+  "machine_months": 201.36892539356606,
+  "reproduction_check": {
+    "components": {
+      "comp1": {
+        "pr_auc_in_memory": 0.9808236837850326,
+        "pr_auc_report_md": 0.9808,
+        "pr_auc_metadata": 0.9808236837850326,
+        "match_3dp": true,
+        "match_4dp": true,
+        "abs_diff_vs_metadata": 0.0,
+        "warning_in_memory": 0.085,
+        "warning_production": 0.085,
+        "max_abs_diff_raw_test_prediction_vs_shipped_model": 0.0
+      },
+      "comp2": {
+        "pr_auc_in_memory": 0.9913939423944584,
+        "pr_auc_report_md": 0.9914,
+        "pr_auc_metadata": 0.9913939423944584,
+        "match_3dp": true,
+        "match_4dp": true,
+        "abs_diff_vs_metadata": 0.0,
+        "warning_in_memory": 0.055,
+        "warning_production": 0.055,
+        "max_abs_diff_raw_test_prediction_vs_shipped_model": 0.0
+      },
+      "comp3": {
+        "pr_auc_in_memory": 0.9902495225486968,
+        "pr_auc_report_md": 0.9902,
+        "pr_auc_metadata": 0.9902495225486968,
+        "match_3dp": true,
+        "match_4dp": true,
+        "abs_diff_vs_metadata": 0.0,
+        "warning_in_memory": 0.06,
+        "warning_production": 0.06,
+        "max_abs_diff_raw_test_prediction_vs_shipped_model": 0.0
+      },
+      "comp4": {
+        "pr_auc_in_memory": 0.996057909993851,
+        "pr_auc_report_md": 0.9961,
+        "pr_auc_metadata": 0.996057909993851,
+        "match_3dp": true,
+        "match_4dp": true,
+        "abs_diff_vs_metadata": 0.0,
+        "warning_in_memory": 0.09,
+        "warning_production": 0.09,
+        "max_abs_diff_raw_test_prediction_vs_shipped_model": 0.0
+      }
+    },
+    "mean_pr_auc_in_memory": 0.9896312646805097,
+    "mean_pr_auc_report_md": 0.9896,
+    "mean_match_3dp": true,
+    "all_match_3dp": true,
+    "all_match_4dp": true,
+    "thresholds_identical": true
+  },
+  "variants": {
+    "full_v2_reproduction": {
+      "features": [
+        "volt_mean_3h",
+        "volt_std_3h",
+        "volt_mean_24h",
+        "volt_std_24h",
+        "volt_mean_168h",
+        "volt_std_168h",
+        "rotate_mean_3h",
+        "rotate_std_3h",
+        "rotate_mean_24h",
+        "rotate_std_24h",
+        "rotate_mean_168h",
+        "rotate_std_168h",
+        "pressure_mean_3h",
+        "pressure_std_3h",
+        "pressure_mean_24h",
+        "pressure_std_24h",
+        "pressure_mean_168h",
+        "pressure_std_168h",
+        "vibration_mean_3h",
+        "vibration_std_3h",
+        "vibration_mean_24h",
+        "vibration_std_24h",
+        "vibration_mean_168h",
+        "vibration_std_168h",
+        "error1_count_24h",
+        "error2_count_24h",
+        "error3_count_24h",
+        "error4_count_24h",
+        "error5_count_24h",
+        "hours_since_comp1",
+        "hours_since_comp2",
+        "hours_since_comp3",
+        "hours_since_comp4",
+        "age",
+        "is_model1",
+        "is_model2",
+        "is_model3",
+        "is_model4"
+      ],
+      "n_features": 38,
+      "monotone_enabled": true,
+      "thresholds": {
+        "comp1": {
+          "warning": 0.085,
+          "critical": 0.085,
+          "critical_fallback": false,
+          "val_cost_at_warning": 131.0
+        },
+        "comp2": {
+          "warning": 0.055,
+          "critical": 0.055,
+          "critical_fallback": false,
+          "val_cost_at_warning": 80.0
+        },
+        "comp3": {
+          "warning": 0.06,
+          "critical": 0.06,
+          "critical_fallback": false,
+          "val_cost_at_warning": 49.0
+        },
+        "comp4": {
+          "warning": 0.09,
+          "critical": 0.09,
+          "critical_fallback": false,
+          "val_cost_at_warning": 71.0
+        }
+      },
+      "scale_pos_weight": {
+        "comp1": 36.24064171122995,
+        "comp2": 30.189848220950484,
+        "comp3": 50.0,
+        "comp4": 41.899383983572896
+      },
+      "metrics_test": {
+        "comp1": {
+          "test_positive_rows": 720,
+          "test_rows": 147100,
+          "pr_auc": 0.9808236837850326,
+          "roc_auc": 0.9971777223664436,
+          "recall_at_precision_0_6": 0.9944444444444445,
+          "precision_at_warning": 0.9525745257452575,
+          "recall_at_warning": 0.9763888888888889,
+          "failures": 30,
+          "detected": 30,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 2,
+          "false_alarms_per_machine_month": 0.009932019034670291
+        },
+        "comp2": {
+          "test_positive_rows": 1063,
+          "test_rows": 147100,
+          "pr_auc": 0.9913939423944584,
+          "roc_auc": 0.9998633640512667,
+          "recall_at_precision_0_6": 0.9971777986829727,
+          "precision_at_warning": 0.9224062772449869,
+          "recall_at_warning": 0.9952963311382879,
+          "failures": 45,
+          "detected": 45,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 15,
+          "false_alarms_per_machine_month": 0.07449014276002719
+        },
+        "comp3": {
+          "test_positive_rows": 446,
+          "test_rows": 147100,
+          "pr_auc": 0.9902495225486968,
+          "roc_auc": 0.9999818675738464,
+          "recall_at_precision_0_6": 1.0,
+          "precision_at_warning": 0.9608695652173913,
+          "recall_at_warning": 0.9910313901345291,
+          "failures": 20,
+          "detected": 20,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 2,
+          "false_alarms_per_machine_month": 0.009932019034670291
+        },
+        "comp4": {
+          "test_positive_rows": 607,
+          "test_rows": 147100,
+          "pr_auc": 0.996057909993851,
+          "roc_auc": 0.9999880006186597,
+          "recall_at_precision_0_6": 1.0,
+          "precision_at_warning": 0.8759018759018758,
+          "recall_at_warning": 1.0,
+          "failures": 26,
+          "detected": 26,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 16,
+          "false_alarms_per_machine_month": 0.07945615227736233
+        }
+      },
+      "summary": {
+        "mean_pr_auc": 0.9896312646805097,
+        "mean_roc_auc": 0.999252738652554,
+        "failures_total": 121,
+        "failures_detected": 121,
+        "false_alarm_episodes_total": 35,
+        "false_alarms_per_machine_month_total": 0.1738103331067301,
+        "machine_months": 201.36892539356606
+      },
+      "seconds": 27.3
+    },
+    "no_error_counts": {
+      "features": [
+        "volt_mean_3h",
+        "volt_std_3h",
+        "volt_mean_24h",
+        "volt_std_24h",
+        "volt_mean_168h",
+        "volt_std_168h",
+        "rotate_mean_3h",
+        "rotate_std_3h",
+        "rotate_mean_24h",
+        "rotate_std_24h",
+        "rotate_mean_168h",
+        "rotate_std_168h",
+        "pressure_mean_3h",
+        "pressure_std_3h",
+        "pressure_mean_24h",
+        "pressure_std_24h",
+        "pressure_mean_168h",
+        "pressure_std_168h",
+        "vibration_mean_3h",
+        "vibration_std_3h",
+        "vibration_mean_24h",
+        "vibration_std_24h",
+        "vibration_mean_168h",
+        "vibration_std_168h",
+        "hours_since_comp1",
+        "hours_since_comp2",
+        "hours_since_comp3",
+        "hours_since_comp4",
+        "age",
+        "is_model1",
+        "is_model2",
+        "is_model3",
+        "is_model4"
+      ],
+      "n_features": 33,
+      "monotone_enabled": true,
+      "thresholds": {
+        "comp1": {
+          "warning": 0.01,
+          "critical": 0.76,
+          "critical_fallback": false,
+          "val_cost_at_warning": 287.0
+        },
+        "comp2": {
+          "warning": 0.085,
+          "critical": 0.085,
+          "critical_fallback": false,
+          "val_cost_at_warning": 248.0
+        },
+        "comp3": {
+          "warning": 0.07,
+          "critical": 0.29,
+          "critical_fallback": false,
+          "val_cost_at_warning": 163.0
+        },
+        "comp4": {
+          "warning": 0.05,
+          "critical": 0.05,
+          "critical_fallback": false,
+          "val_cost_at_warning": 362.0
+        }
+      },
+      "scale_pos_weight": {
+        "comp1": 36.24064171122995,
+        "comp2": 30.189848220950484,
+        "comp3": 50.0,
+        "comp4": 41.899383983572896
+      },
+      "metrics_test": {
+        "comp1": {
+          "test_positive_rows": 720,
+          "test_rows": 147100,
+          "pr_auc": 0.8493578013285201,
+          "roc_auc": 0.9864271359930773,
+          "recall_at_precision_0_6": 0.9736111111111111,
+          "precision_at_warning": 0.7371188222923238,
+          "recall_at_warning": 0.9736111111111111,
+          "failures": 30,
+          "detected": 30,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 32,
+          "false_alarms_per_machine_month": 0.15891230455472466
+        },
+        "comp2": {
+          "test_positive_rows": 1063,
+          "test_rows": 147100,
+          "pr_auc": 0.8110215275989364,
+          "roc_auc": 0.9991270527576901,
+          "recall_at_precision_0_6": 1.0,
+          "precision_at_warning": 0.7561151079136691,
+          "recall_at_warning": 0.9887111947318908,
+          "failures": 45,
+          "detected": 45,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 22,
+          "false_alarms_per_machine_month": 0.10925220938137321
+        },
+        "comp3": {
+          "test_positive_rows": 446,
+          "test_rows": 147100,
+          "pr_auc": 0.8881759384318791,
+          "roc_auc": 0.9997989609294222,
+          "recall_at_precision_0_6": 1.0,
+          "precision_at_warning": 0.7921847246891652,
+          "recall_at_warning": 1.0,
+          "failures": 20,
+          "detected": 20,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 9,
+          "false_alarms_per_machine_month": 0.04469408565601631
+        },
+        "comp4": {
+          "test_positive_rows": 607,
+          "test_rows": 147100,
+          "pr_auc": 0.9054838193522677,
+          "roc_auc": 0.9997796983310547,
+          "recall_at_precision_0_6": 1.0,
+          "precision_at_warning": 0.7402439024390244,
+          "recall_at_warning": 1.0,
+          "failures": 26,
+          "detected": 26,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 13,
+          "false_alarms_per_machine_month": 0.0645581237253569
+        }
+      },
+      "summary": {
+        "mean_pr_auc": 0.8635097716779009,
+        "mean_roc_auc": 0.9962832120028111,
+        "failures_total": 121,
+        "failures_detected": 121,
+        "false_alarm_episodes_total": 76,
+        "false_alarms_per_machine_month_total": 0.3774167233174711,
+        "machine_months": 201.36892539356606
+      },
+      "seconds": 24.4
+    },
+    "no_hours_since": {
+      "features": [
+        "volt_mean_3h",
+        "volt_std_3h",
+        "volt_mean_24h",
+        "volt_std_24h",
+        "volt_mean_168h",
+        "volt_std_168h",
+        "rotate_mean_3h",
+        "rotate_std_3h",
+        "rotate_mean_24h",
+        "rotate_std_24h",
+        "rotate_mean_168h",
+        "rotate_std_168h",
+        "pressure_mean_3h",
+        "pressure_std_3h",
+        "pressure_mean_24h",
+        "pressure_std_24h",
+        "pressure_mean_168h",
+        "pressure_std_168h",
+        "vibration_mean_3h",
+        "vibration_std_3h",
+        "vibration_mean_24h",
+        "vibration_std_24h",
+        "vibration_mean_168h",
+        "vibration_std_168h",
+        "error1_count_24h",
+        "error2_count_24h",
+        "error3_count_24h",
+        "error4_count_24h",
+        "error5_count_24h",
+        "age",
+        "is_model1",
+        "is_model2",
+        "is_model3",
+        "is_model4"
+      ],
+      "n_features": 34,
+      "monotone_enabled": true,
+      "thresholds": {
+        "comp1": {
+          "warning": 0.05,
+          "critical": 0.05,
+          "critical_fallback": false,
+          "val_cost_at_warning": 311.0
+        },
+        "comp2": {
+          "warning": 0.065,
+          "critical": 0.505,
+          "critical_fallback": false,
+          "val_cost_at_warning": 732.0
+        },
+        "comp3": {
+          "warning": 0.08,
+          "critical": 0.08,
+          "critical_fallback": false,
+          "val_cost_at_warning": 217.0
+        },
+        "comp4": {
+          "warning": 0.09,
+          "critical": 0.09,
+          "critical_fallback": false,
+          "val_cost_at_warning": 369.0
+        }
+      },
+      "scale_pos_weight": {
+        "comp1": 36.24064171122995,
+        "comp2": 30.189848220950484,
+        "comp3": 50.0,
+        "comp4": 41.899383983572896
+      },
+      "metrics_test": {
+        "comp1": {
+          "test_positive_rows": 720,
+          "test_rows": 147100,
+          "pr_auc": 0.8838326764173469,
+          "roc_auc": 0.9972834688254315,
+          "recall_at_precision_0_6": 0.9583333333333334,
+          "precision_at_warning": 0.830655129789864,
+          "recall_at_warning": 0.9333333333333333,
+          "failures": 30,
+          "detected": 30,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 23,
+          "false_alarms_per_machine_month": 0.11421821889870835
+        },
+        "comp2": {
+          "test_positive_rows": 1063,
+          "test_rows": 147100,
+          "pr_auc": 0.8959783046699221,
+          "roc_auc": 0.9984158030905596,
+          "recall_at_precision_0_6": 0.9576669802445907,
+          "precision_at_warning": 0.916892502258356,
+          "recall_at_warning": 0.9548447789275635,
+          "failures": 45,
+          "detected": 45,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 25,
+          "false_alarms_per_machine_month": 0.12415023793337865
+        },
+        "comp3": {
+          "test_positive_rows": 446,
+          "test_rows": 147100,
+          "pr_auc": 0.948143614995058,
+          "roc_auc": 0.9987303785286143,
+          "recall_at_precision_0_6": 0.9573991031390134,
+          "precision_at_warning": 0.8455445544554455,
+          "recall_at_warning": 0.9573991031390134,
+          "failures": 20,
+          "detected": 20,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 20,
+          "false_alarms_per_machine_month": 0.09932019034670292
+        },
+        "comp4": {
+          "test_positive_rows": 607,
+          "test_rows": 147100,
+          "pr_auc": 0.956070921196476,
+          "roc_auc": 0.9989922094100993,
+          "recall_at_precision_0_6": 0.9736408566721582,
+          "precision_at_warning": 0.9504132231404959,
+          "recall_at_warning": 0.9472817133443163,
+          "failures": 26,
+          "detected": 26,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 2,
+          "false_alarms_per_machine_month": 0.009932019034670291
+        }
+      },
+      "summary": {
+        "mean_pr_auc": 0.9210063793197008,
+        "mean_roc_auc": 0.9983554649636762,
+        "failures_total": 121,
+        "failures_detected": 121,
+        "false_alarm_episodes_total": 70,
+        "false_alarms_per_machine_month_total": 0.3476206662134602,
+        "machine_months": 201.36892539356606
+      },
+      "seconds": 25.5
+    },
+    "errors_and_static": {
+      "features": [
+        "error1_count_24h",
+        "error2_count_24h",
+        "error3_count_24h",
+        "error4_count_24h",
+        "error5_count_24h",
+        "age",
+        "is_model1",
+        "is_model2",
+        "is_model3",
+        "is_model4"
+      ],
+      "n_features": 10,
+      "monotone_enabled": true,
+      "thresholds": {
+        "comp1": {
+          "warning": 0.01,
+          "critical": 0.11,
+          "critical_fallback": true,
+          "val_cost_at_warning": 3551.0
+        },
+        "comp2": {
+          "warning": 0.01,
+          "critical": 0.01,
+          "critical_fallback": false,
+          "val_cost_at_warning": 685.0
+        },
+        "comp3": {
+          "warning": 0.01,
+          "critical": 0.11,
+          "critical_fallback": true,
+          "val_cost_at_warning": 1170.0
+        },
+        "comp4": {
+          "warning": 0.01,
+          "critical": 0.11,
+          "critical_fallback": true,
+          "val_cost_at_warning": 844.0
+        }
+      },
+      "scale_pos_weight": {
+        "comp1": 36.24064171122995,
+        "comp2": 30.189848220950484,
+        "comp3": 50.0,
+        "comp4": 41.899383983572896
+      },
+      "metrics_test": {
+        "comp1": {
+          "test_positive_rows": 720,
+          "test_rows": 147100,
+          "pr_auc": 0.23701587401055302,
+          "roc_auc": 0.9731595466897421,
+          "recall_at_precision_0_6": 0.0,
+          "precision_at_warning": 0.2,
+          "recall_at_warning": 0.9597222222222223,
+          "failures": 30,
+          "detected": 30,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 111,
+          "false_alarms_per_machine_month": 0.5512270564242012
+        },
+        "comp2": {
+          "test_positive_rows": 1063,
+          "test_rows": 147100,
+          "pr_auc": 0.8750519562995954,
+          "roc_auc": 0.9794197698490448,
+          "recall_at_precision_0_6": 0.9576669802445907,
+          "precision_at_warning": 0.8561816652649286,
+          "recall_at_warning": 0.9576669802445907,
+          "failures": 45,
+          "detected": 45,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 9,
+          "false_alarms_per_machine_month": 0.04469408565601631
+        },
+        "comp3": {
+          "test_positive_rows": 446,
+          "test_rows": 147100,
+          "pr_auc": 0.3063494953140523,
+          "roc_auc": 0.9891220426028233,
+          "recall_at_precision_0_6": 0.0,
+          "precision_at_warning": 0.32030075187969925,
+          "recall_at_warning": 0.9551569506726457,
+          "failures": 20,
+          "detected": 20,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 37,
+          "false_alarms_per_machine_month": 0.1837423521414004
+        },
+        "comp4": {
+          "test_positive_rows": 607,
+          "test_rows": 147100,
+          "pr_auc": 0.6585110947959321,
+          "roc_auc": 0.9889619242986134,
+          "recall_at_precision_0_6": 0.957166392092257,
+          "precision_at_warning": 0.6498881431767338,
+          "recall_at_warning": 0.957166392092257,
+          "failures": 26,
+          "detected": 26,
+          "median_lead_time_h": 23.0,
+          "false_alarm_episodes": 12,
+          "false_alarms_per_machine_month": 0.059592114208021754
+        }
+      },
+      "summary": {
+        "mean_pr_auc": 0.5192321051050333,
+        "mean_roc_auc": 0.9826658208600558,
+        "failures_total": 121,
+        "failures_detected": 121,
+        "false_alarm_episodes_total": 169,
+        "false_alarms_per_machine_month_total": 0.8392556084296396,
+        "machine_months": 201.36892539356606
+      },
+      "seconds": 16.4
+    }
+  },
+  "seconds_feature_build": 5.9,
+  "seconds_total": 103.4
+}

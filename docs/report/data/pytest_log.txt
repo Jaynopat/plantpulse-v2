@@ -1,0 +1,99 @@
+# PlantPulse v2 pytest run
+# started: 2026-11-04T23:31:18-05:00
+# command: python -m pytest -p no:warnings -o addopts="" -v   (cwd = repo root)
+# exit code: 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.3, pluggy-1.7.0 -- C:\Users\User\plantpulse_v2\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\User\plantpulse_v2
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 80 items
+
+tests/test_alerting.py::test_persistence_opens_exactly_once PASSED       [  1%]
+tests/test_alerting.py::test_open_notifies_and_returns_full_decision PASSED [  2%]
+tests/test_alerting.py::test_interrupted_streak_does_not_open PASSED     [  3%]
+tests/test_alerting.py::test_escalate_update_and_close_with_hysteresis PASSED [  5%]
+tests/test_alerting.py::test_vibration_anomaly_keeps_alert_open PASSED   [  6%]
+tests/test_alerting.py::test_suspect_readings_never_open PASSED          [  7%]
+tests/test_alerting.py::test_maintenance_suppresses_for_6_hours PASSED   [  8%]
+tests/test_alerting.py::test_dismiss_closes_and_suppresses_24_event_hours PASSED [ 10%]
+tests/test_alerting.py::test_confirm_marks_confirmed_and_alert_still_closes PASSED [ 11%]
+tests/test_alerting.py::test_feedback_unknown_alert_returns_none PASSED  [ 12%]
+tests/test_alerting.py::test_machines_are_independent PASSED             [ 13%]
+tests/test_api.py::test_health_and_ready_are_open PASSED                 [ 15%]
+tests/test_api.py::test_score_requires_api_key PASSED                    [ 16%]
+tests/test_api.py::test_extra_field_rejected PASSED                      [ 17%]
+tests/test_api.py::test_bad_asset_id_rejected[M 003] PASSED              [ 18%]
+tests/test_api.py::test_bad_asset_id_rejected[M003;DROP TABLE] PASSED    [ 20%]
+tests/test_api.py::test_bad_asset_id_rejected[] PASSED                   [ 21%]
+tests/test_api.py::test_bad_asset_id_rejected[MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM] PASSED [ 22%]
+tests/test_api.py::test_asset_must_match_machine PASSED                  [ 23%]
+tests/test_api.py::test_missing_field_rejected PASSED                    [ 25%]
+tests/test_api.py::test_bad_msg_id_rejected PASSED                       [ 26%]
+tests/test_api.py::test_valid_reading_scored_with_model_version PASSED   [ 27%]
+tests/test_api.py::test_duplicate_msg_id_not_scored PASSED               [ 28%]
+tests/test_api.py::test_null_value_is_bad_not_scored PASSED              [ 30%]
+tests/test_api.py::test_admin_endpoints_protected PASSED                 [ 31%]
+tests/test_api.py::test_metrics_protected PASSED                         [ 32%]
+tests/test_api.py::test_alerts_open_protected PASSED                     [ 33%]
+tests/test_api.py::test_feedback_rejects_bad_token PASSED                [ 35%]
+tests/test_api.py::test_feedback_get_only_shows_page_post_acts PASSED    [ 36%]
+tests/test_api.py::test_rate_limit_returns_429 PASSED                    [ 37%]
+tests/test_api.py::test_bad_model_refuses_to_start PASSED                [ 38%]
+tests/test_dataquality.py::test_normal_reading_is_ok PASSED              [ 40%]
+tests/test_dataquality.py::test_out_of_range_is_bad_and_not_remembered PASSED [ 41%]
+tests/test_dataquality.py::test_duplicate_msg_id_is_bad PASSED           [ 42%]
+tests/test_dataquality.py::test_out_of_order_and_same_time_are_bad PASSED [ 43%]
+tests/test_dataquality.py::test_nan_and_missing_are_bad PASSED           [ 45%]
+tests/test_dataquality.py::test_big_step_is_suspect PASSED               [ 46%]
+tests/test_dataquality.py::test_gap_is_suspect_and_step_not_judged_across_a_gap PASSED [ 47%]
+tests/test_dataquality.py::test_stuck_sensor_is_suspect PASSED           [ 48%]
+tests/test_dataquality.py::test_unknown_machine_is_suspect PASSED        [ 50%]
+tests/test_dataquality.py::test_msg_id_memory_is_bounded_per_machine PASSED [ 51%]
+tests/test_features_parity.py::test_batch_equals_streaming[1-v2] PASSED  [ 52%]
+tests/test_features_parity.py::test_batch_equals_streaming[1-v1] PASSED  [ 53%]
+tests/test_features_parity.py::test_batch_equals_streaming[2-v2] PASSED  [ 55%]
+tests/test_features_parity.py::test_batch_equals_streaming[2-v1] PASSED  [ 56%]
+tests/test_features_parity.py::test_hours_since_is_positive_at_failure_timestamp PASSED [ 57%]
+tests/test_features_parity.py::test_v1_feature_set_has_no_error_or_maintenance_features PASSED [ 58%]
+tests/test_features_parity.py::test_std_uses_ddof_zero PASSED            [ 60%]
+tests/test_features_parity.py::test_error_window_is_half_open PASSED     [ 61%]
+tests/test_features_parity.py::test_monotone_constraints PASSED          [ 62%]
+tests/test_features_parity.py::test_vibration_zscore PASSED              [ 63%]
+tests/test_pipeline_smoke.py::test_bundle_has_all_artifacts_and_no_pickle PASSED [ 65%]
+tests/test_pipeline_smoke.py::test_model_learned_something PASSED        [ 66%]
+tests/test_pipeline_smoke.py::test_streaming_reproduces_batch_probabilities PASSED [ 67%]
+tests/test_pipeline_smoke.py::test_decision_service_streams_machine_and_opens_alert PASSED [ 68%]
+tests/test_pipeline_smoke.py::test_tampered_model_refuses_to_load PASSED [ 70%]
+tests/test_pipeline_smoke.py::test_first_default_model_is_production_and_ablation_is_not PASSED [ 71%]
+tests/test_pipeline_smoke.py::test_promotion_rules PASSED                [ 72%]
+tests/test_security.py::test_valid_bundle_verifies PASSED                [ 73%]
+tests/test_security.py::test_tampered_file_is_detected PASSED            [ 75%]
+tests/test_security.py::test_wrong_key_is_detected PASSED                [ 76%]
+tests/test_security.py::test_missing_file_is_detected PASSED             [ 77%]
+tests/test_security.py::test_edited_manifest_is_detected PASSED          [ 78%]
+tests/test_security.py::test_missing_manifest_is_detected PASSED         [ 80%]
+tests/test_security.py::test_feedback_token_valid PASSED                 [ 81%]
+tests/test_security.py::test_feedback_token_bound_to_action_alert_and_key PASSED [ 82%]
+tests/test_security.py::test_nodered_edge_signature_verifies_in_python PASSED [ 83%]
+tests/test_security.py::test_nodered_edge_output_accepted_by_ingest PASSED [ 85%]
+tests/test_security.py::test_ingest_accepts_python_signed_message PASSED [ 86%]
+tests/test_security.py::test_ingest_blocks_replay_and_out_of_order PASSED [ 87%]
+tests/test_security.py::test_ingest_blocks_tampered_body PASSED          [ 88%]
+tests/test_security.py::test_ingest_blocks_wrong_key_and_wrong_topic PASSED [ 90%]
+tests/test_security.py::test_ingest_blocks_malformed_input PASSED        [ 91%]
+tests/test_security.py::test_ingest_blocks_seq_jump_and_stale PASSED     [ 92%]
+tests/test_security.py::test_assemble_strips_headers_and_builds_22_params PASSED [ 93%]
+tests/test_security.py::test_assemble_routes_api_failure_to_fallback PASSED [ 95%]
+tests/test_security.py::test_fallback_stores_unscored_and_rate_limits_notice PASSED [ 96%]
+tests/test_security.py::test_other_function_nodes_run PASSED             [ 97%]
+tests/test_security.py::test_flow_json_is_up_to_date_with_function_sources PASSED [ 98%]
+tests/test_security.py::test_flow_json_contains_no_secrets PASSED        [100%]
+
+============================= 80 passed in 33.61s =============================
+
+
+SUMMARY: 80 passed in 33.61s

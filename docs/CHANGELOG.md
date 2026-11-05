@@ -1,5 +1,24 @@
 # PlantPulse v2 - Changelog
 
+## Master's thesis draft (2026-11-04/05)
+- `docs/report/`: full thesis draft from Markdown chapters (`chapters/00`-`17`), built to Word by
+  `scripts/build_report.ps1` (pandoc 3.5 via pypandoc-binary, APA 7 CSL, `reference.docx` styles, post-processing
+  for Roman/Arabic page numbers, TOC/List of Figures/List of Tables fields, full-width tables) ->
+  `docs/report/build/PlantPulse_Thesis.docx` (+ `.pdf` with `-Pdf`). Approval Record draft filled from the template
+  (`build/Approval_Record_DRAFT.docx`, unsigned).
+- References: 101 entries, all cited; 77 verified on Crossref (`tools/verify_refs.py`, log in `data/crossref_log.json`),
+  24 standards/software/no-DOI papers verified on publisher pages (`references_manual.bib`); ISO standards could not be
+  verified (iso.org blocks scripts) and are listed in `citations_todo.md`.
+- Figures: 18 PNGs at 300 dpi from `figure_scripts/` (diagrams drawn in matplotlib; no Mermaid renderer available).
+  Recomputed test PR-AUC matches report.md to 4 decimals.
+- New evidence after examiner review round 1 (`data/NEW_EVIDENCE.md`): 743/761 failures (121/121 test) have the
+  mapped error exactly 24 h before (synthetic-generator artefact); an error-code rule also detects 121/121 but with
+  2.265 false alarms per machine-month vs the model's 0.174 (bootstrap 95% CI 0.089-0.273); without error features
+  PR-AUC 0.8635. In-memory retrain reproduced the production model exactly. RQ1 reworded accordingly.
+- Reviews: `review_round1.md`, `review_round2.md`; audits `build/audit_report.md`, `build/integrity_audit.md`.
+- Tests: pytest 80 passed; check_phase 1, 2, 5-8 PASS today, 3 partial (reset checks skipped on purpose), 4 from FINAL_CHECKS.
+- `.gitignore`: build intermediates ignored; `docs/report/data/` un-ignored (the `data/` rule matched it).
+
 ## Report material (2026-11-04)
 - `docs/report/02_system_architecture.md`: draft "System architecture v2" section (~850 words) + component
   table; facts checked against compose files, flow builder, API, service, requirements, results docs;

@@ -1,0 +1,55 @@
+{
+  "model_version": "20261102-005351-v2",
+  "method": "are rebuilt - exactly as plantpulse/training.py train_and_save() does:\n  load_pdm(data/) -> RefData.from_pdm_frames -> batch_features(all telemetry, FeatureSpec(metadata\n  config, 'v2')) -> make_labels(horizon 24 h) -> split_masks()['test'] (t >= val_end, no down-sampling)\n  -> booster.predict(X_test) for models/<version>/comp*.txt -> np.interp with calibration.json.\n  PR-AUC uses plantpulse.training.ranking_metrics (sklearn average_precision_score), the same function\n  training used. Nothing is written to models/; the model files are only read.\nRun from the repo root:  .venv\\Scripts\\python.exe docs\\report\\figure_scripts\\fig_5_ml_test.py",
+  "all_match_report_md_4dp": true,
+  "components": {
+    "comp1": {
+      "pr_auc_recomputed": 0.9808236837850326,
+      "pr_auc_recomputed_4dp": 0.9808,
+      "pr_auc_report_md": 0.9808,
+      "pr_auc_metadata": 0.9808236837850326,
+      "match_4dp": true,
+      "roc_auc": 0.9971777223664436,
+      "precision_at_warning": 0.9525745257452575,
+      "recall_at_warning": 0.9763888888888889,
+      "test_rows": 147100,
+      "test_positive_rows": 720
+    },
+    "comp2": {
+      "pr_auc_recomputed": 0.9913939423944584,
+      "pr_auc_recomputed_4dp": 0.9914,
+      "pr_auc_report_md": 0.9914,
+      "pr_auc_metadata": 0.9913939423944584,
+      "match_4dp": true,
+      "roc_auc": 0.9998633640512667,
+      "precision_at_warning": 0.9224062772449869,
+      "recall_at_warning": 0.9952963311382879,
+      "test_rows": 147100,
+      "test_positive_rows": 1063
+    },
+    "comp3": {
+      "pr_auc_recomputed": 0.9902495225486968,
+      "pr_auc_recomputed_4dp": 0.9902,
+      "pr_auc_report_md": 0.9902,
+      "pr_auc_metadata": 0.9902495225486968,
+      "match_4dp": true,
+      "roc_auc": 0.9999818675738464,
+      "precision_at_warning": 0.9608695652173913,
+      "recall_at_warning": 0.9910313901345291,
+      "test_rows": 147100,
+      "test_positive_rows": 446
+    },
+    "comp4": {
+      "pr_auc_recomputed": 0.996057909993851,
+      "pr_auc_recomputed_4dp": 0.9961,
+      "pr_auc_report_md": 0.9961,
+      "pr_auc_metadata": 0.996057909993851,
+      "match_4dp": true,
+      "roc_auc": 0.9999880006186597,
+      "precision_at_warning": 0.8759018759018758,
+      "recall_at_warning": 1.0,
+      "test_rows": 147100,
+      "test_positive_rows": 607
+    }
+  }
+}

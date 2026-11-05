@@ -1,0 +1,93 @@
+{
+  "source_files": {
+    "telemetry": "data/PdM_telemetry.csv",
+    "errors": "data/PdM_errors.csv",
+    "maint": "data/PdM_maint.csv",
+    "failures": "data/PdM_failures.csv",
+    "machines": "data/PdM_machines.csv"
+  },
+  "rows_per_file": {
+    "PdM_telemetry.csv": 876100,
+    "PdM_errors.csv": 3919,
+    "PdM_maint.csv": 3286,
+    "PdM_failures.csv": 761,
+    "PdM_machines.csv": 100
+  },
+  "date_range_per_file": {
+    "PdM_telemetry.csv": {
+      "min": "2015-01-01 06:00:00",
+      "max": "2016-01-01 06:00:00"
+    },
+    "PdM_errors.csv": {
+      "min": "2015-01-01 06:00:00",
+      "max": "2016-01-01 05:00:00"
+    },
+    "PdM_maint.csv": {
+      "min": "2014-06-01 06:00:00",
+      "max": "2016-01-01 06:00:00"
+    },
+    "PdM_failures.csv": {
+      "min": "2015-01-02 03:00:00",
+      "max": "2015-12-31 06:00:00"
+    }
+  },
+  "machines": {
+    "count": 100,
+    "per_model": {
+      "model1": 16,
+      "model2": 17,
+      "model3": 35,
+      "model4": 32
+    },
+    "age_min": 0.0,
+    "age_median": 12.0,
+    "age_max": 20.0
+  },
+  "telemetry_rows_per_machine": {
+    "min": 8761,
+    "max": 8761,
+    "machines_with_telemetry": 100
+  },
+  "failures_per_component": {
+    "comp1": 192,
+    "comp2": 259,
+    "comp3": 131,
+    "comp4": 179
+  },
+  "failures_total": 761,
+  "errors_per_errorID": {
+    "error1": 1010,
+    "error2": 988,
+    "error3": 838,
+    "error4": 727,
+    "error5": 356
+  },
+  "maintenance_per_component": {
+    "comp1": 804,
+    "comp2": 863,
+    "comp3": 808,
+    "comp4": 811
+  },
+  "maintenance_coinciding_with_failure": {
+    "same_machine_and_timestamp": 1022,
+    "same_machine_timestamp_and_component": 743,
+    "failures_with_a_same_component_maintenance_record": 743
+  },
+  "test_period_failures_per_component": {
+    "comp1": 30,
+    "comp2": 45,
+    "comp3": 20,
+    "comp4": 26
+  },
+  "test_period_failures_total": 121,
+  "test_period_definition": "event_time >= 2015-11-01",
+  "split_config": {
+    "train_end": "2015-09-01",
+    "val_end": "2015-11-01",
+    "embargo_hours": 24,
+    "train": "t < 2015-09-01 - 24 h",
+    "validation": "2015-09-01 <= t < 2015-11-01 - 24 h",
+    "test": "t >= 2015-11-01",
+    "source": "config/plantpulse.yaml"
+  }
+}

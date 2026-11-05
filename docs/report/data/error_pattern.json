@@ -1,0 +1,263 @@
+{
+  "script": "docs/report/figure_scripts/dataset_error_pattern.py",
+  "error_to_component_map": {
+    "comp1": [
+      "error1"
+    ],
+    "comp2": [
+      "error2",
+      "error3"
+    ],
+    "comp3": [
+      "error4"
+    ],
+    "comp4": [
+      "error5"
+    ]
+  },
+  "exact_24h_before": {
+    "failures_total": 761,
+    "failures_with_error_exactly_24h_before": 743,
+    "failures_with_MAPPED_error_exactly_24h_before": 743,
+    "test_failures_total": 121,
+    "test_failures_with_error_exactly_24h_before": 121,
+    "test_failures_with_MAPPED_error_exactly_24h_before": 121,
+    "note": "counted per failure row of PdM_failures.csv; a failure can have >1 error at f-24h"
+  },
+  "crosstab_component_x_error_exact_24h": {
+    "all": {
+      "comp1": {
+        "error1": 183,
+        "error2": 9,
+        "error3": 9,
+        "error4": 4,
+        "error5": 6
+      },
+      "comp2": {
+        "error1": 11,
+        "error2": 256,
+        "error3": 256,
+        "error4": 4,
+        "error5": 14
+      },
+      "comp3": {
+        "error1": 4,
+        "error2": 4,
+        "error3": 5,
+        "error4": 128,
+        "error5": 4
+      },
+      "comp4": {
+        "error1": 7,
+        "error2": 14,
+        "error3": 14,
+        "error4": 4,
+        "error5": 176
+      }
+    },
+    "test": {
+      "comp1": {
+        "error1": 30,
+        "error2": 2,
+        "error3": 2,
+        "error4": 1,
+        "error5": 1
+      },
+      "comp2": {
+        "error1": 2,
+        "error2": 45,
+        "error3": 45,
+        "error4": 0,
+        "error5": 3
+      },
+      "comp3": {
+        "error1": 1,
+        "error2": 0,
+        "error3": 0,
+        "error4": 20,
+        "error5": 0
+      },
+      "comp4": {
+        "error1": 1,
+        "error2": 3,
+        "error3": 3,
+        "error4": 0,
+        "error5": 26
+      }
+    }
+  },
+  "per_error": {
+    "error1": {
+      "mapped_component": "comp1",
+      "errors": 1010,
+      "n_followed_any_exact": 186,
+      "n_followed_mapped_exact": 183,
+      "n_followed_any_within": 196,
+      "n_followed_mapped_within": 188,
+      "share_followed_any_exact": 0.18415841584158416,
+      "share_followed_mapped_exact": 0.18118811881188118,
+      "share_followed_any_within": 0.19405940594059407,
+      "share_followed_mapped_within": 0.18613861386138614,
+      "test_period_errors": 151
+    },
+    "error2": {
+      "mapped_component": "comp2",
+      "errors": 988,
+      "n_followed_any_exact": 256,
+      "n_followed_mapped_exact": 256,
+      "n_followed_any_within": 271,
+      "n_followed_mapped_within": 259,
+      "share_followed_any_exact": 0.2591093117408907,
+      "share_followed_mapped_exact": 0.2591093117408907,
+      "share_followed_any_within": 0.2742914979757085,
+      "share_followed_mapped_within": 0.26214574898785425,
+      "test_period_errors": 165
+    },
+    "error3": {
+      "mapped_component": "comp2",
+      "errors": 838,
+      "n_followed_any_exact": 257,
+      "n_followed_mapped_exact": 256,
+      "n_followed_any_within": 272,
+      "n_followed_mapped_within": 258,
+      "share_followed_any_exact": 0.30668257756563244,
+      "share_followed_mapped_exact": 0.3054892601431981,
+      "share_followed_any_within": 0.324582338902148,
+      "share_followed_mapped_within": 0.30787589498806683,
+      "test_period_errors": 132
+    },
+    "error4": {
+      "mapped_component": "comp3",
+      "errors": 727,
+      "n_followed_any_exact": 128,
+      "n_followed_mapped_exact": 128,
+      "n_followed_any_within": 147,
+      "n_followed_mapped_within": 130,
+      "share_followed_any_exact": 0.17606602475928473,
+      "share_followed_mapped_exact": 0.17606602475928473,
+      "share_followed_any_within": 0.20220082530949107,
+      "share_followed_mapped_within": 0.17881705639614856,
+      "test_period_errors": 132
+    },
+    "error5": {
+      "mapped_component": "comp4",
+      "errors": 356,
+      "n_followed_any_exact": 176,
+      "n_followed_mapped_exact": 176,
+      "n_followed_any_within": 179,
+      "n_followed_mapped_within": 177,
+      "share_followed_any_exact": 0.4943820224719101,
+      "share_followed_mapped_exact": 0.4943820224719101,
+      "share_followed_any_within": 0.5028089887640449,
+      "share_followed_mapped_within": 0.49719101123595505,
+      "test_period_errors": 46
+    }
+  },
+  "mapped_error_in_feature_window": {
+    "rule": "mapped error count in (t-24h, t] >= 1, t = first reading of label window (f-23h)",
+    "failures_with_mapped_error_in_window_at_first_label_reading_share_all": 0.9763469119579501,
+    "failures_with_mapped_error_in_window_at_first_label_reading_share_test": 1.0,
+    "n_all": 761,
+    "n_test": 121,
+    "by_label_window_hour": {
+      "t=f-23h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-22h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-21h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-20h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-19h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-18h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-17h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-16h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-15h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-14h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-13h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-12h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-11h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-10h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-9h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-8h": {
+        "share_all": 0.9763469119579501,
+        "share_test": 1.0
+      },
+      "t=f-7h": {
+        "share_all": 0.9776609724047306,
+        "share_test": 1.0
+      },
+      "t=f-6h": {
+        "share_all": 0.9776609724047306,
+        "share_test": 1.0
+      },
+      "t=f-5h": {
+        "share_all": 0.9776609724047306,
+        "share_test": 1.0
+      },
+      "t=f-4h": {
+        "share_all": 0.9776609724047306,
+        "share_test": 1.0
+      },
+      "t=f-3h": {
+        "share_all": 0.9776609724047306,
+        "share_test": 1.0
+      },
+      "t=f-2h": {
+        "share_all": 0.9776609724047306,
+        "share_test": 1.0
+      },
+      "t=f-1h": {
+        "share_all": 0.9776609724047306,
+        "share_test": 1.0
+      },
+      "t=f": {
+        "share_all": 0.01971090670170828,
+        "share_test": 0.008264462809917356
+      }
+    },
+    "note": "at t=f the error logged at f-24h has left the window (t-24h, t] - it is no longer counted"
+  },
+  "seconds": 3.0
+}

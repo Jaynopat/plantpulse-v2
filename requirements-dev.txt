@@ -6,3 +6,7 @@ pip-audit==2.7.3
 bandit==1.7.10
 # docs only: builds docs/presentation/PlantPulse_v2_presentation.pptx (not used by the running system)
 python-pptx==1.0.2
+# docs only: thesis build (scripts/build_report.ps1) - pandoc binary, Word post-processing, PDF page checks
+pypandoc-binary==1.14
+python-docx==1.1.2
+pymupdf==1.24.10

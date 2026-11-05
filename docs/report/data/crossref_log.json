@@ -1,0 +1,1351 @@
+[
+  {
+    "key": "jardine2006review",
+    "expected_title": "A review on machinery diagnostics and prognostics implementing condition-based maintenance",
+    "expected_year": 2006,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "A review on machinery diagnostics and prognostics implementing condition-based maintenance",
+    "crossref_year": 2006,
+    "doi": "10.1016/j.ymssp.2005.09.012",
+    "type": "journal-article",
+    "venue": "Mechanical Systems and Signal Processing",
+    "authors": [
+      "Jardine",
+      "Lin",
+      "Banjevic"
+    ]
+  },
+  {
+    "key": "lei2018prognostics",
+    "expected_title": "Machinery health prognostics: A systematic review from data acquisition to RUL prediction",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Machinery health prognostics: A systematic review from data acquisition to RUL prediction",
+    "crossref_year": 2018,
+    "doi": "10.1016/j.ymssp.2017.11.016",
+    "type": "journal-article",
+    "venue": "Mechanical Systems and Signal Processing",
+    "authors": [
+      "Lei",
+      "Li",
+      "Guo",
+      "Li",
+      "Yan",
+      "Lin"
+    ]
+  },
+  {
+    "key": "carvalho2019systematic",
+    "expected_title": "A systematic literature review of machine learning methods applied to predictive maintenance",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "A systematic literature review of machine learning methods applied to predictive maintenance",
+    "crossref_year": 2019,
+    "doi": "10.1016/j.cie.2019.106024",
+    "type": "journal-article",
+    "venue": "Computers &amp; Industrial Engineering",
+    "authors": [
+      "Carvalho",
+      "Soares",
+      "Vita",
+      "Francisco",
+      "Basto",
+      "Alcalá"
+    ]
+  },
+  {
+    "key": "zonta2020predictive",
+    "expected_title": "Predictive maintenance in the Industry 4.0: A systematic literature review",
+    "expected_year": 2020,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Predictive maintenance in the Industry 4.0: A systematic literature review",
+    "crossref_year": 2020,
+    "doi": "10.1016/j.cie.2020.106889",
+    "type": "journal-article",
+    "venue": "Computers &amp; Industrial Engineering",
+    "authors": [
+      "Zonta",
+      "da Costa",
+      "da Rosa Righi",
+      "de Lima",
+      "da Trindade",
+      "Li"
+    ]
+  },
+  {
+    "key": "saxena2008damage",
+    "expected_title": "Damage propagation modeling for aircraft engine run-to-failure simulation",
+    "expected_year": 2008,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Damage propagation modeling for aircraft engine run-to-failure simulation",
+    "crossref_year": 2008,
+    "doi": "10.1109/phm.2008.4711414",
+    "type": "proceedings-article",
+    "venue": "2008 International Conference on Prognostics and Health Management",
+    "authors": [
+      "Saxena",
+      "Goebel",
+      "Simon",
+      "Eklund"
+    ]
+  },
+  {
+    "key": "zhang2019datadriven",
+    "expected_title": "Data-driven methods for predictive maintenance of industrial equipment: A survey",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Data-Driven Methods for Predictive Maintenance of Industrial Equipment: A Survey",
+    "crossref_year": 2019,
+    "doi": "10.1109/jsyst.2019.2905565",
+    "type": "journal-article",
+    "venue": "IEEE Systems Journal",
+    "authors": [
+      "Zhang",
+      "Yang",
+      "Wang"
+    ]
+  },
+  {
+    "key": "susto2015machine",
+    "expected_title": "Machine learning for predictive maintenance: A multiple classifier approach",
+    "expected_year": 2015,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Machine Learning for Predictive Maintenance: A Multiple Classifier Approach",
+    "crossref_year": 2015,
+    "doi": "10.1109/tii.2014.2349359",
+    "type": "journal-article",
+    "venue": "IEEE Transactions on Industrial Informatics",
+    "authors": [
+      "Susto",
+      "Schirru",
+      "Pampuri",
+      "McLoone",
+      "Beghi"
+    ]
+  },
+  {
+    "key": "ahmad2012overview",
+    "expected_title": "An overview of time-based and condition-based maintenance in industrial application",
+    "expected_year": 2012,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "An overview of time-based and condition-based maintenance in industrial application",
+    "crossref_year": 2012,
+    "doi": "10.1016/j.cie.2012.02.002",
+    "type": "journal-article",
+    "venue": "Computers &amp; Industrial Engineering",
+    "authors": [
+      "Ahmad",
+      "Kamaruddin"
+    ]
+  },
+  {
+    "key": "lee2015cps",
+    "expected_title": "A cyber-physical systems architecture for Industry 4.0-based manufacturing systems",
+    "expected_year": 2015,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "A Cyber-Physical Systems architecture for Industry 4.0-based manufacturing systems",
+    "crossref_year": 2015,
+    "doi": "10.1016/j.mfglet.2014.12.001",
+    "type": "journal-article",
+    "venue": "Manufacturing Letters",
+    "authors": [
+      "Lee",
+      "Bagheri",
+      "Kao"
+    ]
+  },
+  {
+    "key": "lee2014phm",
+    "expected_title": "Prognostics and health management design for rotary machinery systems: Reviews, methodology and applications",
+    "expected_year": 2014,
+    "status": "VERIFIED",
+    "similarity": 0.995,
+    "crossref_title": "Prognostics and health management design for rotary machinery systems—Reviews, methodology and applications",
+    "crossref_year": 2014,
+    "doi": "10.1016/j.ymssp.2013.06.004",
+    "type": "journal-article",
+    "venue": "Mechanical Systems and Signal Processing",
+    "authors": [
+      "Lee",
+      "Wu",
+      "Zhao",
+      "Ghaffari",
+      "Liao",
+      "Siegel"
+    ]
+  },
+  {
+    "key": "dalzochio2020machine",
+    "expected_title": "Machine learning and reasoning for predictive maintenance in Industry 4.0: Current status and challenges",
+    "expected_year": 2020,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Machine learning and reasoning for predictive maintenance in Industry 4.0: Current status and challenges",
+    "crossref_year": 2020,
+    "doi": "10.1016/j.compind.2020.103298",
+    "type": "journal-article",
+    "venue": "Computers in Industry",
+    "authors": [
+      "Dalzochio",
+      "Kunst",
+      "Pignaton",
+      "Binotto",
+      "Sanyal",
+      "Favilla"
+    ]
+  },
+  {
+    "key": "serradilla2022deep",
+    "expected_title": "Deep learning models for predictive maintenance: a survey, comparison, challenges and prospects",
+    "expected_year": 2022,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Deep learning models for predictive maintenance: a survey, comparison, challenges and prospects",
+    "crossref_year": 2022,
+    "doi": "10.1007/s10489-021-03004-y",
+    "type": "journal-article",
+    "venue": "Applied Intelligence",
+    "authors": [
+      "Serradilla",
+      "Zugasti",
+      "Rodriguez",
+      "Zurutuza"
+    ]
+  },
+  {
+    "key": "ayvaz2021predictive",
+    "expected_title": "Predictive maintenance system for production lines in manufacturing: A machine learning approach using IoT data in real-time",
+    "expected_year": 2021,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Predictive maintenance system for production lines in manufacturing: A machine learning approach using IoT data in real-time",
+    "crossref_year": 2021,
+    "doi": "10.1016/j.eswa.2021.114598",
+    "type": "journal-article",
+    "venue": "Expert Systems with Applications",
+    "authors": [
+      "Ayvaz",
+      "Alpay"
+    ]
+  },
+  {
+    "key": "hrnjica2020explainable",
+    "expected_title": "Explainable AI in Manufacturing: A Predictive Maintenance Case Study",
+    "expected_year": 2020,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Explainable AI in Manufacturing: A Predictive Maintenance Case Study",
+    "crossref_year": 2020,
+    "doi": "10.1007/978-3-030-57997-5_8",
+    "type": "book-chapter",
+    "venue": "IFIP Advances in Information and Communication Technology",
+    "authors": [
+      "Hrnjica",
+      "Softic"
+    ]
+  },
+  {
+    "key": "bousdekis2018review",
+    "expected_title": "Review, analysis and synthesis of prognostic-based decision support methods for condition based maintenance",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Review, analysis and synthesis of prognostic-based decision support methods for condition based maintenance",
+    "crossref_year": 2018,
+    "doi": "10.1007/s10845-015-1179-5",
+    "type": "journal-article",
+    "venue": "Journal of Intelligent Manufacturing",
+    "authors": [
+      "Bousdekis",
+      "Magoutas",
+      "Apostolou",
+      "Mentzas"
+    ]
+  },
+  {
+    "key": "theissler2021predictive",
+    "expected_title": "Predictive maintenance enabled by machine learning: Use cases and challenges in the automotive industry",
+    "expected_year": 2021,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Predictive maintenance enabled by machine learning: Use cases and challenges in the automotive industry",
+    "crossref_year": 2021,
+    "doi": "10.1016/j.ress.2021.107864",
+    "type": "journal-article",
+    "venue": "Reliability Engineering &amp; System Safety",
+    "authors": [
+      "Theissler",
+      "Pérez-Velázquez",
+      "Kettelgerdes",
+      "Elger"
+    ]
+  },
+  {
+    "key": "friedman2001greedy",
+    "expected_title": "Greedy function approximation: A gradient boosting machine",
+    "expected_year": 2001,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Greedy function approximation: A gradient boosting machine.",
+    "crossref_year": 2001,
+    "doi": "10.1214/aos/1013203451",
+    "type": "journal-article",
+    "venue": "The Annals of Statistics",
+    "authors": [
+      "Friedman"
+    ]
+  },
+  {
+    "key": "chen2016xgboost",
+    "expected_title": "XGBoost: A Scalable Tree Boosting System",
+    "expected_year": 2016,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "XGBoost: A Scalable Tree Boosting System",
+    "crossref_year": 2016,
+    "doi": "10.1145/2939672.2939785",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+    "authors": [
+      "Chen",
+      "Guestrin"
+    ]
+  },
+  {
+    "key": "breiman2001random",
+    "expected_title": "Random Forests",
+    "expected_year": 2001,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Random Forests",
+    "crossref_year": 2001,
+    "doi": "10.1023/a:1010933404324",
+    "type": "journal-article",
+    "venue": "Machine Learning",
+    "authors": [
+      "Breiman"
+    ]
+  },
+  {
+    "key": "grinsztajn2022tree",
+    "expected_title": "Why do tree-based models still outperform deep learning on typical tabular data?",
+    "expected_year": 2022,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?",
+    "crossref_year": 2022,
+    "doi": "10.52202/068431-0037",
+    "type": "proceedings-article",
+    "venue": "Advances in Neural Information Processing Systems 35",
+    "authors": [
+      "Grinsztajn",
+      "Oyallon",
+      "Varoquaux"
+    ]
+  },
+  {
+    "key": "shwartz2022tabular",
+    "expected_title": "Tabular data: Deep learning is not all you need",
+    "expected_year": 2022,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Tabular data: Deep learning is not all you need",
+    "crossref_year": 2022,
+    "doi": "10.1016/j.inffus.2021.11.011",
+    "type": "journal-article",
+    "venue": "Information Fusion",
+    "authors": [
+      "Shwartz-Ziv",
+      "Armon"
+    ]
+  },
+  {
+    "key": "niculescu2005predicting",
+    "expected_title": "Predicting good probabilities with supervised learning",
+    "expected_year": 2005,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Predicting good probabilities with supervised learning",
+    "crossref_year": 2005,
+    "doi": "10.1145/1102351.1102430",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the 22nd international conference on Machine learning  - ICML '05",
+    "authors": [
+      "Niculescu-Mizil",
+      "Caruana"
+    ]
+  },
+  {
+    "key": "zadrozny2002transforming",
+    "expected_title": "Transforming classifier scores into accurate multiclass probability estimates",
+    "expected_year": 2002,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Transforming classifier scores into accurate multiclass probability estimates",
+    "crossref_year": 2002,
+    "doi": "10.1145/775047.775151",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the eighth ACM SIGKDD international conference on Knowledge discovery and data mining",
+    "authors": [
+      "Zadrozny",
+      "Elkan"
+    ]
+  },
+  {
+    "key": "saito2015precision",
+    "expected_title": "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets",
+    "expected_year": 2015,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets",
+    "crossref_year": 2015,
+    "doi": "10.1371/journal.pone.0118432",
+    "type": "journal-article",
+    "venue": "PLOS ONE",
+    "authors": [
+      "Saito",
+      "Rehmsmeier"
+    ]
+  },
+  {
+    "key": "davis2006relationship",
+    "expected_title": "The relationship between Precision-Recall and ROC curves",
+    "expected_year": 2006,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The relationship between Precision-Recall and ROC curves",
+    "crossref_year": 2006,
+    "doi": "10.1145/1143844.1143874",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the 23rd international conference on Machine learning  - ICML '06",
+    "authors": [
+      "Davis",
+      "Goadrich"
+    ]
+  },
+  {
+    "key": "he2009learning",
+    "expected_title": "Learning from Imbalanced Data",
+    "expected_year": 2009,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Learning from Imbalanced Data",
+    "crossref_year": 2009,
+    "doi": "10.1109/tkde.2008.239",
+    "type": "journal-article",
+    "venue": "IEEE Transactions on Knowledge and Data Engineering",
+    "authors": [
+      "Haibo He",
+      "Garcia"
+    ]
+  },
+  {
+    "key": "chawla2002smote",
+    "expected_title": "SMOTE: Synthetic Minority Over-sampling Technique",
+    "expected_year": 2002,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "SMOTE: Synthetic Minority Over-sampling Technique",
+    "crossref_year": 2002,
+    "doi": "10.1613/jair.953",
+    "type": "journal-article",
+    "venue": "Journal of Artificial Intelligence Research",
+    "authors": [
+      "Chawla",
+      "Bowyer",
+      "Hall",
+      "Kegelmeyer"
+    ]
+  },
+  {
+    "key": "gama2014survey",
+    "expected_title": "A survey on concept drift adaptation",
+    "expected_year": 2014,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "A survey on concept drift adaptation",
+    "crossref_year": 2014,
+    "doi": "10.1145/2523813",
+    "type": "journal-article",
+    "venue": "ACM Computing Surveys",
+    "authors": [
+      "Gama",
+      "Žliobaitė",
+      "Bifet",
+      "Pechenizkiy",
+      "Bouchachia"
+    ]
+  },
+  {
+    "key": "lu2019learning",
+    "expected_title": "Learning under Concept Drift: A Review",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Learning under Concept Drift: A Review",
+    "crossref_year": 2018,
+    "doi": "10.1109/tkde.2018.2876857",
+    "type": "journal-article",
+    "venue": "IEEE Transactions on Knowledge and Data Engineering",
+    "authors": [
+      "Lu",
+      "Liu",
+      "Dong",
+      "Gu",
+      "Gama",
+      "Zhang"
+    ]
+  },
+  {
+    "key": "bergmeir2012use",
+    "expected_title": "On the use of cross-validation for time series predictor evaluation",
+    "expected_year": 2012,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "On the use of cross-validation for time series predictor evaluation",
+    "crossref_year": 2012,
+    "doi": "10.1016/j.ins.2011.12.028",
+    "type": "journal-article",
+    "venue": "Information Sciences",
+    "authors": [
+      "Bergmeir",
+      "Benítez"
+    ]
+  },
+  {
+    "key": "kaufman2012leakage",
+    "expected_title": "Leakage in data mining: Formulation, detection, and avoidance",
+    "expected_year": 2012,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Leakage in data mining: Formulation, detection, and avoidance",
+    "crossref_year": 2012,
+    "doi": "10.1145/2382577.2382579",
+    "type": "journal-article",
+    "venue": "ACM Transactions on Knowledge Discovery from Data",
+    "authors": [
+      "Kaufman",
+      "Rosset",
+      "Perlich",
+      "Stitelman"
+    ]
+  },
+  {
+    "key": "roberts2017cross",
+    "expected_title": "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure",
+    "expected_year": 2017,
+    "status": "VERIFIED",
+    "similarity": 0.995,
+    "crossref_title": "Cross‐validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure",
+    "crossref_year": 2017,
+    "doi": "10.1111/ecog.02881",
+    "type": "journal-article",
+    "venue": "Ecography",
+    "authors": [
+      "Roberts",
+      "Bahn",
+      "Ciuti",
+      "Boyce",
+      "Elith",
+      "Guillera‐Arroita"
+    ]
+  },
+  {
+    "key": "kapoor2023leakage",
+    "expected_title": "Leakage and the reproducibility crisis in machine-learning-based science",
+    "expected_year": 2023,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Leakage and the reproducibility crisis in machine-learning-based science",
+    "crossref_year": 2023,
+    "doi": "10.1016/j.patter.2023.100804",
+    "type": "journal-article",
+    "venue": "Patterns",
+    "authors": [
+      "Kapoor",
+      "Narayanan"
+    ]
+  },
+  {
+    "key": "lundberg2020local",
+    "expected_title": "From local explanations to global understanding with explainable AI for trees",
+    "expected_year": 2020,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "From local explanations to global understanding with explainable AI for trees",
+    "crossref_year": 2020,
+    "doi": "10.1038/s42256-019-0138-9",
+    "type": "journal-article",
+    "venue": "Nature Machine Intelligence",
+    "authors": [
+      "Lundberg",
+      "Erion",
+      "Chen",
+      "DeGrave",
+      "Prutkin",
+      "Nair"
+    ]
+  },
+  {
+    "key": "ribeiro2016why",
+    "expected_title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+    "expected_year": 2016,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+    "crossref_year": 2016,
+    "doi": "10.1145/2939672.2939778",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+    "authors": [
+      "Ribeiro",
+      "Singh",
+      "Guestrin"
+    ]
+  },
+  {
+    "key": "rudin2019stop",
+    "expected_title": "Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead",
+    "crossref_year": 2019,
+    "doi": "10.1038/s42256-019-0048-x",
+    "type": "journal-article",
+    "venue": "Nature Machine Intelligence",
+    "authors": [
+      "Rudin"
+    ]
+  },
+  {
+    "key": "arrieta2020explainable",
+    "expected_title": "Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI",
+    "expected_year": 2020,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI",
+    "crossref_year": 2020,
+    "doi": "10.1016/j.inffus.2019.12.012",
+    "type": "journal-article",
+    "venue": "Information Fusion",
+    "authors": [
+      "Barredo Arrieta",
+      "Díaz-Rodríguez",
+      "Del Ser",
+      "Bennetot",
+      "Tabik",
+      "Barbado"
+    ]
+  },
+  {
+    "key": "vollert2021interpretable",
+    "expected_title": "Interpretable Machine Learning: A brief survey from the predictive maintenance perspective",
+    "expected_year": 2021,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Interpretable Machine Learning: A brief survey from the predictive maintenance perspective",
+    "crossref_year": 2021,
+    "doi": "10.1109/etfa45728.2021.9613467",
+    "type": "proceedings-article",
+    "venue": "2021 26th IEEE International Conference on Emerging Technologies and Factory Automation (ETFA )",
+    "authors": [
+      "Vollert",
+      "Atzmueller",
+      "Theissler"
+    ]
+  },
+  {
+    "key": "lipton2018mythos",
+    "expected_title": "The mythos of model interpretability",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The mythos of model interpretability",
+    "crossref_year": 2018,
+    "doi": "10.1145/3233231",
+    "type": "journal-article",
+    "venue": "Communications of the ACM",
+    "authors": [
+      "Lipton"
+    ]
+  },
+  {
+    "key": "breck2017ml",
+    "expected_title": "The ML test score: A rubric for ML production readiness and technical debt reduction",
+    "expected_year": 2017,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The ML test score: A rubric for ML production readiness and technical debt reduction",
+    "crossref_year": 2017,
+    "doi": "10.1109/bigdata.2017.8258038",
+    "type": "proceedings-article",
+    "venue": "2017 IEEE International Conference on Big Data (Big Data)",
+    "authors": [
+      "Breck",
+      "Cai",
+      "Nielsen",
+      "Salib",
+      "Sculley"
+    ]
+  },
+  {
+    "key": "amershi2019software",
+    "expected_title": "Software Engineering for Machine Learning: A Case Study",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Software Engineering for Machine Learning: A Case Study",
+    "crossref_year": 2019,
+    "doi": "10.1109/icse-seip.2019.00042",
+    "type": "proceedings-article",
+    "venue": "2019 IEEE/ACM 41st International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP)",
+    "authors": [
+      "Amershi",
+      "Begel",
+      "Bird",
+      "DeLine",
+      "Gall",
+      "Kamar"
+    ]
+  },
+  {
+    "key": "kreuzberger2023mlops",
+    "expected_title": "Machine Learning Operations (MLOps): Overview, Definition, and Architecture",
+    "expected_year": 2023,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Machine Learning Operations (MLOps): Overview, Definition, and Architecture",
+    "crossref_year": 2023,
+    "doi": "10.1109/access.2023.3262138",
+    "type": "journal-article",
+    "venue": "IEEE Access",
+    "authors": [
+      "Kreuzberger",
+      "Kühl",
+      "Hirschl"
+    ]
+  },
+  {
+    "key": "paleyes2022challenges",
+    "expected_title": "Challenges in Deploying Machine Learning: A Survey of Case Studies",
+    "expected_year": 2022,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Challenges in Deploying Machine Learning: A Survey of Case Studies",
+    "crossref_year": 2023,
+    "doi": "10.1145/3533378",
+    "type": "journal-article",
+    "venue": "ACM Computing Surveys",
+    "authors": [
+      "Paleyes",
+      "Urma",
+      "Lawrence"
+    ]
+  },
+  {
+    "key": "mitchell2019model",
+    "expected_title": "Model Cards for Model Reporting",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Model Cards for Model Reporting",
+    "crossref_year": 2019,
+    "doi": "10.1145/3287560.3287596",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the Conference on Fairness, Accountability, and Transparency",
+    "authors": [
+      "Mitchell",
+      "Wu",
+      "Zaldivar",
+      "Barnes",
+      "Vasserman",
+      "Hutchinson"
+    ]
+  },
+  {
+    "key": "gebru2021datasheets",
+    "expected_title": "Datasheets for datasets",
+    "expected_year": 2021,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Datasheets for datasets",
+    "crossref_year": 2021,
+    "doi": "10.1145/3458723",
+    "type": "journal-article",
+    "venue": "Communications of the ACM",
+    "authors": [
+      "Gebru",
+      "Morgenstern",
+      "Vecchione",
+      "Vaughan",
+      "Wallach",
+      "III"
+    ]
+  },
+  {
+    "key": "sisinni2018industrial",
+    "expected_title": "Industrial Internet of Things: Challenges, Opportunities, and Directions",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Industrial Internet of Things: Challenges, Opportunities, and Directions",
+    "crossref_year": 2018,
+    "doi": "10.1109/tii.2018.2852491",
+    "type": "journal-article",
+    "venue": "IEEE Transactions on Industrial Informatics",
+    "authors": [
+      "Sisinni",
+      "Saifullah",
+      "Han",
+      "Jennehag",
+      "Gidlund"
+    ]
+  },
+  {
+    "key": "xu2014internet",
+    "expected_title": "Internet of Things in Industries: A Survey",
+    "expected_year": 2014,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Internet of Things in Industries: A Survey",
+    "crossref_year": 2014,
+    "doi": "10.1109/tii.2014.2300753",
+    "type": "journal-article",
+    "venue": "IEEE Transactions on Industrial Informatics",
+    "authors": [
+      "Xu",
+      "He",
+      "Li"
+    ]
+  },
+  {
+    "key": "boyes2018industrial",
+    "expected_title": "The industrial internet of things (IIoT): An analysis framework",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The industrial internet of things (IIoT): An analysis framework",
+    "crossref_year": 2018,
+    "doi": "10.1016/j.compind.2018.04.015",
+    "type": "journal-article",
+    "venue": "Computers in Industry",
+    "authors": [
+      "Boyes",
+      "Hallaq",
+      "Cunningham",
+      "Watson"
+    ]
+  },
+  {
+    "key": "alfuqaha2015internet",
+    "expected_title": "Internet of Things: A Survey on Enabling Technologies, Protocols, and Applications",
+    "expected_year": 2015,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Internet of Things: A Survey on Enabling Technologies, Protocols, and Applications",
+    "crossref_year": 2015,
+    "doi": "10.1109/comst.2015.2444095",
+    "type": "journal-article",
+    "venue": "IEEE Communications Surveys &amp; Tutorials",
+    "authors": [
+      "Al-Fuqaha",
+      "Guizani",
+      "Mohammadi",
+      "Aledhari",
+      "Ayyash"
+    ]
+  },
+  {
+    "key": "hunkeler2008mqtt",
+    "expected_title": "MQTT-S — A publish/subscribe protocol for Wireless Sensor Networks",
+    "expected_year": 2008,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "MQTT-S — A publish/subscribe protocol for Wireless Sensor Networks",
+    "crossref_year": 2008,
+    "doi": "10.1109/comswa.2008.4554519",
+    "type": "proceedings-article",
+    "venue": "2008 3rd International Conference on Communication Systems Software and Middleware and Workshops (COMSWARE '08)",
+    "authors": [
+      "Hunkeler",
+      "Truong",
+      "Stanford-Clark"
+    ]
+  },
+  {
+    "key": "williams1994purdue",
+    "expected_title": "The Purdue enterprise reference architecture",
+    "expected_year": 1994,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The Purdue enterprise reference architecture",
+    "crossref_year": 1994,
+    "doi": "10.1016/0166-3615(94)90017-5",
+    "type": "journal-article",
+    "venue": "Computers in Industry",
+    "authors": [
+      "Williams"
+    ]
+  },
+  {
+    "key": "dinculeana2019vulnerabilities",
+    "expected_title": "Vulnerabilities and Limitations of MQTT Protocol Used between IoT Devices",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Vulnerabilities and Limitations of MQTT Protocol Used between IoT Devices",
+    "crossref_year": 2019,
+    "doi": "10.3390/app9050848",
+    "type": "journal-article",
+    "venue": "Applied Sciences",
+    "authors": [
+      "Dinculeană",
+      "Cheng"
+    ]
+  },
+  {
+    "key": "andy2017attack",
+    "expected_title": "Attack scenarios and security analysis of MQTT communication protocol in IoT system",
+    "expected_year": 2017,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Attack scenarios and security analysis of MQTT communication protocol in IoT system",
+    "crossref_year": 2017,
+    "doi": "10.1109/eecsi.2017.8239179",
+    "type": "proceedings-article",
+    "venue": "2017 4th International Conference on Electrical Engineering, Computer Science and Informatics (EECSI)",
+    "authors": [
+      "Andy",
+      "Rahardjo",
+      "Hanindhito"
+    ]
+  },
+  {
+    "key": "biggio2018wild",
+    "expected_title": "Wild patterns: Ten years after the rise of adversarial machine learning",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Wild patterns: Ten years after the rise of adversarial machine learning",
+    "crossref_year": 2018,
+    "doi": "10.1016/j.patcog.2018.07.023",
+    "type": "journal-article",
+    "venue": "Pattern Recognition",
+    "authors": [
+      "Biggio",
+      "Roli"
+    ]
+  },
+  {
+    "key": "papernot2018sok",
+    "expected_title": "SoK: Security and Privacy in Machine Learning",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "SoK: Security and Privacy in Machine Learning",
+    "crossref_year": 2018,
+    "doi": "10.1109/eurosp.2018.00035",
+    "type": "proceedings-article",
+    "venue": "2018 IEEE European Symposium on Security and Privacy (EuroS&amp;P)",
+    "authors": [
+      "Papernot",
+      "McDaniel",
+      "Sinha",
+      "Wellman"
+    ]
+  },
+  {
+    "key": "frenay2014classification",
+    "expected_title": "Classification in the Presence of Label Noise: A Survey",
+    "expected_year": 2014,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Classification in the Presence of Label Noise: A Survey",
+    "crossref_year": 2014,
+    "doi": "10.1109/tnnls.2013.2292894",
+    "type": "journal-article",
+    "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+    "authors": [
+      "Frenay",
+      "Verleysen"
+    ]
+  },
+  {
+    "key": "incer2018adversarially",
+    "expected_title": "Adversarially Robust Malware Detection Using Monotonic Classification",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Adversarially Robust Malware Detection Using Monotonic Classification",
+    "crossref_year": 2018,
+    "doi": "10.1145/3180445.3180449",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the Fourth ACM International Workshop on Security and Privacy Analytics",
+    "authors": [
+      "Íncer Romeo",
+      "Theodorides",
+      "Afroz",
+      "Wagner"
+    ]
+  },
+  {
+    "key": "langner2011stuxnet",
+    "expected_title": "Stuxnet: Dissecting a Cyberwarfare Weapon",
+    "expected_year": 2011,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Stuxnet: Dissecting a Cyberwarfare Weapon",
+    "crossref_year": 2011,
+    "doi": "10.1109/msp.2011.67",
+    "type": "journal-article",
+    "venue": "IEEE Security &amp; Privacy Magazine",
+    "authors": [
+      "Langner"
+    ]
+  },
+  {
+    "key": "huang2011adversarial",
+    "expected_title": "Adversarial machine learning",
+    "expected_year": 2011,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Adversarial machine learning",
+    "crossref_year": 2011,
+    "doi": "10.1145/2046684.2046692",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the 4th ACM workshop on Security and artificial intelligence",
+    "authors": [
+      "Huang",
+      "Joseph",
+      "Nelson",
+      "Rubinstein",
+      "Tygar"
+    ]
+  },
+  {
+    "key": "barreno2010security",
+    "expected_title": "The security of machine learning",
+    "expected_year": 2010,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The security of machine learning",
+    "crossref_year": 2010,
+    "doi": "10.1007/s10994-010-5188-5",
+    "type": "journal-article",
+    "venue": "Machine Learning",
+    "authors": [
+      "Barreno",
+      "Nelson",
+      "Joseph",
+      "Tygar"
+    ]
+  },
+  {
+    "key": "biggio2013evasion",
+    "expected_title": "Evasion Attacks against Machine Learning at Test Time",
+    "expected_year": 2013,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Evasion Attacks against Machine Learning at Test Time",
+    "crossref_year": 2013,
+    "doi": "10.1007/978-3-642-40994-3_25",
+    "type": "book-chapter",
+    "venue": "Lecture Notes in Computer Science",
+    "authors": [
+      "Biggio",
+      "Corona",
+      "Maiorca",
+      "Nelson",
+      "Šrndić",
+      "Laskov"
+    ]
+  },
+  {
+    "key": "jagielski2018manipulating",
+    "expected_title": "Manipulating Machine Learning: Poisoning Attacks and Countermeasures for Regression Learning",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Manipulating Machine Learning: Poisoning Attacks and Countermeasures for Regression Learning",
+    "crossref_year": 2018,
+    "doi": "10.1109/sp.2018.00057",
+    "type": "proceedings-article",
+    "venue": "2018 IEEE Symposium on Security and Privacy (SP)",
+    "authors": [
+      "Jagielski",
+      "Oprea",
+      "Biggio",
+      "Liu",
+      "Nita-Rotaru",
+      "Li"
+    ]
+  },
+  {
+    "key": "northcutt2021confident",
+    "expected_title": "Confident Learning: Estimating Uncertainty in Dataset Labels",
+    "expected_year": 2021,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Confident Learning: Estimating Uncertainty in Dataset Labels",
+    "crossref_year": 2021,
+    "doi": "10.1613/jair.1.12125",
+    "type": "journal-article",
+    "venue": "Journal of Artificial Intelligence Research",
+    "authors": [
+      "Northcutt",
+      "Jiang",
+      "Chuang"
+    ]
+  },
+  {
+    "key": "paudice2019label",
+    "expected_title": "Label Sanitization Against Label Flipping Poisoning Attacks",
+    "expected_year": 2019,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Label Sanitization Against Label Flipping Poisoning Attacks",
+    "crossref_year": 2019,
+    "doi": "10.1007/978-3-030-13453-2_1",
+    "type": "book-chapter",
+    "venue": "Lecture Notes in Computer Science",
+    "authors": [
+      "Paudice",
+      "Muñoz-González",
+      "Lupu"
+    ]
+  },
+  {
+    "key": "carlini2017towards",
+    "expected_title": "Towards Evaluating the Robustness of Neural Networks",
+    "expected_year": 2017,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Towards Evaluating the Robustness of Neural Networks",
+    "crossref_year": 2017,
+    "doi": "10.1109/sp.2017.49",
+    "type": "proceedings-article",
+    "venue": "2017 IEEE Symposium on Security and Privacy (SP)",
+    "authors": [
+      "Carlini",
+      "Wagner"
+    ]
+  },
+  {
+    "key": "kumar2020adversarial",
+    "expected_title": "Adversarial Machine Learning-Industry Perspectives",
+    "expected_year": 2020,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Adversarial Machine Learning-Industry Perspectives",
+    "crossref_year": 2020,
+    "doi": "10.1109/spw50608.2020.00028",
+    "type": "proceedings-article",
+    "venue": "2020 IEEE Security and Privacy Workshops (SPW)",
+    "authors": [
+      "Siva Kumar",
+      "Nystrom",
+      "Lambert",
+      "Marshall",
+      "Goertzel",
+      "Comissoneru"
+    ]
+  },
+  {
+    "key": "erba2020constrained",
+    "expected_title": "Constrained Concealment Attacks against Reconstruction-based Anomaly Detectors in Industrial Control Systems",
+    "expected_year": 2020,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Constrained Concealment Attacks against Reconstruction-based Anomaly Detectors in Industrial Control Systems",
+    "crossref_year": 2020,
+    "doi": "10.1145/3427228.3427660",
+    "type": "proceedings-article",
+    "venue": "Annual Computer Security Applications Conference",
+    "authors": [
+      "Erba",
+      "Taormina",
+      "Galelli",
+      "Pogliani",
+      "Carminati",
+      "Zanero"
+    ]
+  },
+  {
+    "key": "kravchik2018detecting",
+    "expected_title": "Detecting Cyber Attacks in Industrial Control Systems Using Convolutional Neural Networks",
+    "expected_year": 2018,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Detecting Cyber Attacks in Industrial Control Systems Using Convolutional Neural Networks",
+    "crossref_year": 2018,
+    "doi": "10.1145/3264888.3264896",
+    "type": "proceedings-article",
+    "venue": "Proceedings of the 2018 Workshop on Cyber-Physical Systems Security and PrivaCy",
+    "authors": [
+      "Kravchik",
+      "Shabtai"
+    ]
+  },
+  {
+    "key": "humayed2017cyber",
+    "expected_title": "Cyber-Physical Systems Security—A Survey",
+    "expected_year": 2017,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Cyber-Physical Systems Security—A Survey",
+    "crossref_year": 2017,
+    "doi": "10.1109/jiot.2017.2703172",
+    "type": "journal-article",
+    "venue": "IEEE Internet of Things Journal",
+    "authors": [
+      "Humayed",
+      "Lin",
+      "Li",
+      "Luo"
+    ]
+  },
+  {
+    "key": "hevner2004design",
+    "expected_title": "Design Science in Information Systems Research",
+    "expected_year": 2004,
+    "status": "VERIFIED",
+    "similarity": 0.989,
+    "crossref_title": "Design Science in Information Systems Research1",
+    "crossref_year": 2004,
+    "doi": "10.2307/25148625",
+    "type": "journal-article",
+    "venue": "MIS Quarterly",
+    "authors": [
+      "Hevner",
+      "March",
+      "Park",
+      "Ram"
+    ]
+  },
+  {
+    "key": "peffers2007design",
+    "expected_title": "A Design Science Research Methodology for Information Systems Research",
+    "expected_year": 2007,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "A Design Science Research Methodology for Information Systems Research",
+    "crossref_year": 2007,
+    "doi": "10.2753/mis0742-1222240302",
+    "type": "journal-article",
+    "venue": "Journal of Management Information Systems",
+    "authors": [
+      "Peffers",
+      "Tuunanen",
+      "Rothenberger",
+      "Chatterjee"
+    ]
+  },
+  {
+    "key": "gregor2013positioning",
+    "expected_title": "Positioning and Presenting Design Science Research for Maximum Impact",
+    "expected_year": 2013,
+    "status": "VERIFIED",
+    "similarity": 0.993,
+    "crossref_title": "Positioning and Presenting Design Science Research for Maximum Impact1",
+    "crossref_year": 2013,
+    "doi": "10.25300/misq/2013/37.2.01",
+    "type": "journal-article",
+    "venue": "MIS Quarterly",
+    "authors": [
+      "Gregor",
+      "Hevner"
+    ]
+  },
+  {
+    "key": "venable2016feds",
+    "expected_title": "FEDS: a Framework for Evaluation in Design Science Research",
+    "expected_year": 2016,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "FEDS: a Framework for Evaluation in Design Science Research",
+    "crossref_year": 2016,
+    "doi": "10.1057/ejis.2014.36",
+    "type": "journal-article",
+    "venue": "European Journal of Information Systems",
+    "authors": [
+      "Venable",
+      "Pries-Heje",
+      "Baskerville"
+    ]
+  },
+  {
+    "key": "nist2023airmf",
+    "expected_title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "expected_year": 2023,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "crossref_year": 2023,
+    "doi": "10.6028/nist.ai.100-1",
+    "type": "report",
+    "venue": "",
+    "authors": [
+      "Tabassi"
+    ]
+  },
+  {
+    "key": "nist2025aml",
+    "expected_title": "Adversarial machine learning: a taxonomy and terminology of attacks and mitigations",
+    "expected_year": 2025,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+    "crossref_year": 2025,
+    "doi": "10.6028/nist.ai.100-2e2025",
+    "type": "report",
+    "venue": "",
+    "authors": [
+      "Vassilev"
+    ]
+  },
+  {
+    "key": "nist2023sp80082",
+    "expected_title": "Guide to Operational Technology (OT) Security",
+    "expected_year": 2023,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "Guide to Operational Technology (OT) security",
+    "crossref_year": 2023,
+    "doi": "10.6028/nist.sp.800-82r3",
+    "type": "report",
+    "venue": "",
+    "authors": [
+      "Stouffer",
+      "Pease",
+      "Tang",
+      "Zimmerman",
+      "Pillitteri",
+      "Lightman"
+    ]
+  },
+  {
+    "key": "nist2024csf",
+    "expected_title": "The NIST Cybersecurity Framework (CSF) 2.0",
+    "expected_year": 2024,
+    "status": "VERIFIED",
+    "similarity": 1.0,
+    "crossref_title": "The NIST Cybersecurity Framework (CSF) 2.0",
+    "crossref_year": 2024,
+    "doi": "10.6028/nist.cswp.29",
+    "type": "report",
+    "venue": "",
+    "authors": [
+      ""
+    ]
+  }
+]

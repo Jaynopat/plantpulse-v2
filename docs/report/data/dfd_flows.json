@@ -1,0 +1,141 @@
+{
+  "source": "docs/report/figure_scripts/fig_6_1_dfd.py (same list draws fig_6_1_dfd.png)",
+  "trust_boundaries": {
+    "TB1": "OT (edge) -> broker",
+    "TB2": "broker -> IT (ingest)",
+    "TB3": "IT <-> people (e-mail, browser)",
+    "TB4": "application <-> database (roles)",
+    "TB5": "model files -> decision service"
+  },
+  "note": "In the prototype every component runs on one PC bound to 127.0.0.1; the boundaries are logical (separate MQTT identities, keys, DB roles, signed files).",
+  "flows": [
+    {
+      "id": "F1",
+      "from": "Edge gateway",
+      "to": "HiveMQ broker",
+      "data": "signed telemetry envelope {v, kid, body, sig}; body has seq, msg_id, event_time, sent_at, 4 sensor values",
+      "protocol_auth": "MQTT over TLS 1.2/1.3 (port 8883, private CA); user edge-gw, RBAC PUBLISH-only on plantpulse/+/+/+/+/telemetry; HMAC-SHA256 per-device signature",
+      "trust_boundary_crossed": "TB1"
+    },
+    {
+      "id": "F2",
+      "from": "HiveMQ broker",
+      "to": "Ingest verify (Node-RED B)",
+      "data": "the same envelope, delivered to the subscriber",
+      "protocol_auth": "MQTT over TLS; user ingest, RBAC SUBSCRIBE-only",
+      "trust_boundary_crossed": "TB2"
+    },
+    {
+      "id": "F3",
+      "from": "Ingest verify (Node-RED B)",
+      "to": "Flow context on disk",
+      "data": "last accepted seq per asset (ingest_last_seq), read and written for the replay / seq-jump guard",
+      "protocol_auth": "Node-RED contextStorage localfilesystem (local file, OS file permissions)",
+      "trust_boundary_crossed": null
+    },
+    {
+      "id": "F4",
+      "from": "Edge gateway",
+      "to": "Flow context on disk",
+      "data": "next seq per asset (edge_seq)",
+      "protocol_auth": "same Node-RED process and context store in the prototype",
+      "trust_boundary_crossed": null
+    },
+    {
+      "id": "F5",
+      "from": "Ingest verify (Node-RED B)",
+      "to": "Decision service (FastAPI)",
+      "data": "accepted reading: asset_id, machine_id, msg_id, event_time, values",
+      "protocol_auth": "HTTP POST /score on 127.0.0.1:8000; X-API-Key (hmac.compare_digest); token-bucket rate limit; Pydantic extra=forbid",
+      "trust_boundary_crossed": null
+    },
+    {
+      "id": "F6",
+      "from": "Decision service (FastAPI)",
+      "to": "Ingest verify (Node-RED B)",
+      "data": "decision JSON: data_quality, risks, severity, top_drivers, alert with signed confirm/dismiss URLs",
+      "protocol_auth": "HTTP response; msg.headers deleted afterwards",
+      "trust_boundary_crossed": null
+    },
+    {
+      "id": "F7",
+      "from": "Ingest verify (Node-RED B)",
+      "to": "TimescaleDB",
+      "data": "one INSERT CTE telemetry + prediction (22 typed params); rejected_messages rows",
+      "protocol_auth": "PostgreSQL on 127.0.0.1:5432; role pp_ingest (INSERT only, no SELECT on alerts)",
+      "trust_boundary_crossed": "TB4"
+    },
+    {
+      "id": "F8",
+      "from": "Decision service (FastAPI)",
+      "to": "TimescaleDB",
+      "data": "reads reference data, warm-start telemetry, open alerts; writes alerts, alert_feedback, audit_log",
+      "protocol_auth": "PostgreSQL; role pp_api (no access to failures, no DELETE)",
+      "trust_boundary_crossed": "TB4"
+    },
+    {
+      "id": "F9",
+      "from": "Model bundle (models/<version>)",
+      "to": "Decision service (FastAPI)",
+      "data": "comp1..4.txt, calibration.json, metadata.json, manifest.json",
+      "protocol_auth": "file read at startup / reload; SHA-256 of every file + HMAC-SHA256 manifest signature (PP_MODEL_SIGNING_KEY); no pickle",
+      "trust_boundary_crossed": "TB5"
+    },
+    {
+      "id": "F10",
+      "from": "Ingest verify (Node-RED B)",
+      "to": "Technician",
+      "data": "alert e-mail: machine, component, risk, reasons, drivers, confirm / dismiss links",
+      "protocol_auth": "SMTP with TLS (e-mail node secure + tls), BASIC auth, credentials stored encrypted by Node-RED",
+      "trust_boundary_crossed": "TB3"
+    },
+    {
+      "id": "F11",
+      "from": "Technician",
+      "to": "Decision service (FastAPI)",
+      "data": "GET /feedback/{alert_id}?action=&token= (shows a page only)",
+      "protocol_auth": "HTTP; token = HMAC(PP_FEEDBACK_KEY, 'alert_id:action')[:40]",
+      "trust_boundary_crossed": "TB3"
+    },
+    {
+      "id": "F12",
+      "from": "Technician",
+      "to": "Decision service (FastAPI)",
+      "data": "POST /feedback form (alert_id, action, token)",
+      "protocol_auth": "HTTP form post; same HMAC token checked with compare_digest",
+      "trust_boundary_crossed": "TB3"
+    },
+    {
+      "id": "F13",
+      "from": "TimescaleDB",
+      "to": "Grafana",
+      "data": "dashboard queries (risk, vibration, alerts, rejections, drift, warn-in-time)",
+      "protocol_auth": "PostgreSQL; role pp_readonly (SELECT only)",
+      "trust_boundary_crossed": "TB4"
+    },
+    {
+      "id": "F14",
+      "from": "Technician",
+      "to": "Grafana",
+      "data": "dashboard view in a browser",
+      "protocol_auth": "HTTP on 127.0.0.1:3000; Grafana login",
+      "trust_boundary_crossed": "TB3"
+    },
+    {
+      "id": "F15",
+      "from": "Attacker on the network",
+      "to": "HiveMQ broker",
+      "data": "connect / subscribe / publish / retained-message attempts with no, guessed or stolen logins; rogue broker (attacks A1-A6)",
+      "protocol_auth": "blocked by TLS + private CA, broker authentication and RBAC",
+      "trust_boundary_crossed": "TB1"
+    },
+    {
+      "id": "F16",
+      "from": "Attacker on the network",
+      "to": "Ingest verify (Node-RED B)",
+      "data": "forged, malformed, tampered, replayed, re-topiced, delayed or seq-jumped envelopes via the broker (attacks A7-A13)",
+      "protocol_auth": "rejected by the 10 ingest checks (HMAC signature, topic/asset, schema, freshness, replay and seq-jump guard)",
+      "trust_boundary_crossed": "TB1 + TB2"
+    }
+  ]
+}

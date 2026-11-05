@@ -1,0 +1,201 @@
+{
+  "script": "docs/report/figure_scripts/rule_baseline.py",
+  "production_model_version": "20261102-005351-v2",
+  "rule": {
+    "comp1": {
+      "test_positive_rows": 720,
+      "test_rows": 147100,
+      "pr_auc": 0.18569869880101017,
+      "roc_auc": 0.9700100385602161,
+      "recall_at_precision_0_6": 0.0,
+      "precision_at_warning": 0.1932867132867133,
+      "recall_at_warning": 0.9597222222222223,
+      "failures": 30,
+      "detected": 30,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 116,
+      "false_alarms_per_machine_month": 0.576057104010877,
+      "binary_ap_formula_check": 0.18569869880101017,
+      "prevalence": 0.0048946295037389535,
+      "rows_flagged": 3575
+    },
+    "comp2": {
+      "test_positive_rows": 1063,
+      "test_rows": 147100,
+      "pr_auc": 0.1644589680380388,
+      "roc_auc": 0.9619850202139845,
+      "recall_at_precision_0_6": 0.0,
+      "precision_at_warning": 0.17140932816972554,
+      "recall_at_warning": 0.9576669802445907,
+      "failures": 45,
+      "detected": 45,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 204,
+      "false_alarms_per_machine_month": 1.0130659415363699,
+      "binary_ap_formula_check": 0.1644589680380388,
+      "prevalence": 0.007226376614547927,
+      "rows_flagged": 5939
+    },
+    "comp3": {
+      "test_positive_rows": 446,
+      "test_rows": 147100,
+      "pr_auc": 0.1282117759018735,
+      "roc_auc": 0.9681992562219447,
+      "recall_at_precision_0_6": 0.0,
+      "precision_at_warning": 0.13408876298394712,
+      "recall_at_warning": 0.9551569506726457,
+      "failures": 20,
+      "detected": 20,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 114,
+      "false_alarms_per_machine_month": 0.5661250849762066,
+      "binary_ap_formula_check": 0.1282117759018735,
+      "prevalence": 0.0030319510537049625,
+      "rows_flagged": 3177
+    },
+    "comp4": {
+      "test_positive_rows": 607,
+      "test_rows": 147100,
+      "pr_auc": 0.4971505430081604,
+      "roc_auc": 0.976746930832091,
+      "recall_at_precision_0_6": 0.0,
+      "precision_at_warning": 0.5192135835567471,
+      "recall_at_warning": 0.957166392092257,
+      "failures": 26,
+      "detected": 26,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 22,
+      "false_alarms_per_machine_month": 0.10925220938137321,
+      "binary_ap_formula_check": 0.4971505430081604,
+      "prevalence": 0.004126444595513257,
+      "rows_flagged": 1119
+    }
+  },
+  "error_to_component_map": {
+    "comp1": [
+      "error1"
+    ],
+    "comp2": [
+      "error2",
+      "error3"
+    ],
+    "comp3": [
+      "error4"
+    ],
+    "comp4": [
+      "error5"
+    ]
+  },
+  "test_rows": 147100,
+  "machine_months": 201.36892539356606,
+  "rule_operating_threshold": 0.5,
+  "pr_auc_note": "Binary score: average_precision = recall*precision + (1-recall)*prevalence; it reflects one operating point, not a ranking.",
+  "production_model": {
+    "comp1": {
+      "test_positive_rows": 720,
+      "test_rows": 147100,
+      "pr_auc": 0.9808236837850326,
+      "roc_auc": 0.9971777223664436,
+      "recall_at_precision_0_6": 0.9944444444444445,
+      "precision_at_warning": 0.9525745257452575,
+      "recall_at_warning": 0.9763888888888889,
+      "failures": 30,
+      "detected": 30,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 2,
+      "false_alarms_per_machine_month": 0.009932019034670291,
+      "warning_threshold": 0.085,
+      "rows_flagged": 738
+    },
+    "comp2": {
+      "test_positive_rows": 1063,
+      "test_rows": 147100,
+      "pr_auc": 0.9913939423944584,
+      "roc_auc": 0.9998633640512667,
+      "recall_at_precision_0_6": 0.9971777986829727,
+      "precision_at_warning": 0.9224062772449869,
+      "recall_at_warning": 0.9952963311382879,
+      "failures": 45,
+      "detected": 45,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 15,
+      "false_alarms_per_machine_month": 0.07449014276002719,
+      "warning_threshold": 0.055,
+      "rows_flagged": 1147
+    },
+    "comp3": {
+      "test_positive_rows": 446,
+      "test_rows": 147100,
+      "pr_auc": 0.9902495225486968,
+      "roc_auc": 0.9999818675738464,
+      "recall_at_precision_0_6": 1.0,
+      "precision_at_warning": 0.9608695652173913,
+      "recall_at_warning": 0.9910313901345291,
+      "failures": 20,
+      "detected": 20,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 2,
+      "false_alarms_per_machine_month": 0.009932019034670291,
+      "warning_threshold": 0.06,
+      "rows_flagged": 460
+    },
+    "comp4": {
+      "test_positive_rows": 607,
+      "test_rows": 147100,
+      "pr_auc": 0.996057909993851,
+      "roc_auc": 0.9999880006186597,
+      "recall_at_precision_0_6": 1.0,
+      "precision_at_warning": 0.8759018759018758,
+      "recall_at_warning": 1.0,
+      "failures": 26,
+      "detected": 26,
+      "median_lead_time_h": 23.0,
+      "false_alarm_episodes": 16,
+      "false_alarms_per_machine_month": 0.07945615227736233,
+      "warning_threshold": 0.09,
+      "rows_flagged": 693
+    }
+  },
+  "check_vs_report_md": {
+    "comp1": {
+      "pr_auc_match_4dp": true,
+      "detected_match": true,
+      "false_alarm_episodes_match": true
+    },
+    "comp2": {
+      "pr_auc_match_4dp": true,
+      "detected_match": true,
+      "false_alarm_episodes_match": true
+    },
+    "comp3": {
+      "pr_auc_match_4dp": true,
+      "detected_match": true,
+      "false_alarm_episodes_match": true
+    },
+    "comp4": {
+      "pr_auc_match_4dp": true,
+      "detected_match": true,
+      "false_alarm_episodes_match": true
+    }
+  },
+  "rule_summary": {
+    "mean_pr_auc": 0.2438799964372707,
+    "mean_roc_auc": 0.969235311457059,
+    "failures_total": 121,
+    "failures_detected": 121,
+    "false_alarm_episodes_total": 456,
+    "false_alarms_per_machine_month_total": 2.2645003399048265,
+    "machine_months": 201.36892539356606
+  },
+  "production_summary": {
+    "mean_pr_auc": 0.9896312646805097,
+    "mean_roc_auc": 0.999252738652554,
+    "failures_total": 121,
+    "failures_detected": 121,
+    "false_alarm_episodes_total": 35,
+    "false_alarms_per_machine_month_total": 0.1738103331067301,
+    "machine_months": 201.36892539356606
+  },
+  "all_match_report_md": true,
+  "seconds": 15.3
+}

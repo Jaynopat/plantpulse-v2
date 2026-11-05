@@ -1,0 +1,32 @@
+{
+  "started": "2026-11-04T23:31:18-05:00",
+  "exit_code": 0,
+  "summary": "80 passed in 33.61s",
+  "per_file": {
+    "tests/test_alerting.py": {
+      "PASSED": 11,
+      "total": 11
+    },
+    "tests/test_api.py": {
+      "PASSED": 20,
+      "total": 20
+    },
+    "tests/test_dataquality.py": {
+      "PASSED": 10,
+      "total": 10
+    },
+    "tests/test_features_parity.py": {
+      "PASSED": 10,
+      "total": 10
+    },
+    "tests/test_pipeline_smoke.py": {
+      "PASSED": 7,
+      "total": 7
+    },
+    "tests/test_security.py": {
+      "PASSED": 22,
+      "total": 22
+    }
+  },
+  "total": 80
+}

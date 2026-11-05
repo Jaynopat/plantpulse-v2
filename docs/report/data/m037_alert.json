@@ -1,0 +1,1478 @@
+{
+  "source": "TimescaleDB (role pp_readonly), exported by docs/report/figure_scripts/export_m037_alert.py",
+  "machine_id": 37,
+  "window_utc": [
+    "2015-12-12 00:00:00+00",
+    "2015-12-15 12:00:00+00"
+  ],
+  "model_version": "20261102-005351-v2",
+  "dedup_rule": "per event_time keep the row with the latest ingested_at",
+  "prediction_rows_before_dedup": 715,
+  "prediction_rows": 85,
+  "predictions": [
+    {
+      "event_time": "2015-12-12T00:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:45.863454+00:00"
+    },
+    {
+      "event_time": "2015-12-12T01:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:46.908253+00:00"
+    },
+    {
+      "event_time": "2015-12-12T02:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:47.924064+00:00"
+    },
+    {
+      "event_time": "2015-12-12T03:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:48.942264+00:00"
+    },
+    {
+      "event_time": "2015-12-12T04:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:49.959624+00:00"
+    },
+    {
+      "event_time": "2015-12-12T05:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:50.989887+00:00"
+    },
+    {
+      "event_time": "2015-12-12T06:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:52.044633+00:00"
+    },
+    {
+      "event_time": "2015-12-12T07:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:53.064199+00:00"
+    },
+    {
+      "event_time": "2015-12-12T08:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:54.106379+00:00"
+    },
+    {
+      "event_time": "2015-12-12T09:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:55.102579+00:00"
+    },
+    {
+      "event_time": "2015-12-12T10:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:56.129797+00:00"
+    },
+    {
+      "event_time": "2015-12-12T11:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:57.164324+00:00"
+    },
+    {
+      "event_time": "2015-12-12T12:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:58.155795+00:00"
+    },
+    {
+      "event_time": "2015-12-12T13:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:56:59.169777+00:00"
+    },
+    {
+      "event_time": "2015-12-12T14:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:00.190153+00:00"
+    },
+    {
+      "event_time": "2015-12-12T15:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:01.245296+00:00"
+    },
+    {
+      "event_time": "2015-12-12T16:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:02.283766+00:00"
+    },
+    {
+      "event_time": "2015-12-12T17:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:03.317468+00:00"
+    },
+    {
+      "event_time": "2015-12-12T18:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:04.334484+00:00"
+    },
+    {
+      "event_time": "2015-12-12T19:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:05.342520+00:00"
+    },
+    {
+      "event_time": "2015-12-12T20:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:06.386888+00:00"
+    },
+    {
+      "event_time": "2015-12-12T21:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:07.452348+00:00"
+    },
+    {
+      "event_time": "2015-12-12T22:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:08.485230+00:00"
+    },
+    {
+      "event_time": "2015-12-12T23:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:09.490999+00:00"
+    },
+    {
+      "event_time": "2015-12-13T00:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:10.513294+00:00"
+    },
+    {
+      "event_time": "2015-12-13T01:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:11.542709+00:00"
+    },
+    {
+      "event_time": "2015-12-13T02:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:12.536925+00:00"
+    },
+    {
+      "event_time": "2015-12-13T03:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:13.585446+00:00"
+    },
+    {
+      "event_time": "2015-12-13T04:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:14.617174+00:00"
+    },
+    {
+      "event_time": "2015-12-13T05:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:15.619532+00:00"
+    },
+    {
+      "event_time": "2015-12-13T06:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:16.648276+00:00"
+    },
+    {
+      "event_time": "2015-12-13T07:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:17.652290+00:00"
+    },
+    {
+      "event_time": "2015-12-13T08:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:18.654549+00:00"
+    },
+    {
+      "event_time": "2015-12-13T09:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:19.646999+00:00"
+    },
+    {
+      "event_time": "2015-12-13T10:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:20.684461+00:00"
+    },
+    {
+      "event_time": "2015-12-13T11:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:21.706007+00:00"
+    },
+    {
+      "event_time": "2015-12-13T12:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:22.740534+00:00"
+    },
+    {
+      "event_time": "2015-12-13T13:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:23.734569+00:00"
+    },
+    {
+      "event_time": "2015-12-13T14:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:24.753351+00:00"
+    },
+    {
+      "event_time": "2015-12-13T15:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:25.773659+00:00"
+    },
+    {
+      "event_time": "2015-12-13T16:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:26.823194+00:00"
+    },
+    {
+      "event_time": "2015-12-13T17:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:27.844983+00:00"
+    },
+    {
+      "event_time": "2015-12-13T18:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:28.864733+00:00"
+    },
+    {
+      "event_time": "2015-12-13T19:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:29.888877+00:00"
+    },
+    {
+      "event_time": "2015-12-13T20:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:30.910525+00:00"
+    },
+    {
+      "event_time": "2015-12-13T21:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:31.955666+00:00"
+    },
+    {
+      "event_time": "2015-12-13T22:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:32.981936+00:00"
+    },
+    {
+      "event_time": "2015-12-13T23:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:34.003956+00:00"
+    },
+    {
+      "event_time": "2015-12-14T00:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:34.993468+00:00"
+    },
+    {
+      "event_time": "2015-12-14T01:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:36.027815+00:00"
+    },
+    {
+      "event_time": "2015-12-14T02:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:37.052825+00:00"
+    },
+    {
+      "event_time": "2015-12-14T03:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:38.091939+00:00"
+    },
+    {
+      "event_time": "2015-12-14T04:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:39.087192+00:00"
+    },
+    {
+      "event_time": "2015-12-14T05:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:57:40.115182+00:00"
+    },
+    {
+      "event_time": "2015-12-14T06:00:00+00:00",
+      "failure_risk": 0.6429,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.6429,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.9446,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 47.8123,
+          "impact": 7.4429,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1776,
+          "impact": 2.421,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:41.135800+00:00"
+    },
+    {
+      "event_time": "2015-12-14T07:00:00+00:00",
+      "failure_risk": 0.9143,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.9143,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.0109,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 47.8958,
+          "impact": 7.8485,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1777,
+          "impact": 2.6277,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:42.165726+00:00"
+    },
+    {
+      "event_time": "2015-12-14T08:00:00+00:00",
+      "failure_risk": 0.75,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.75,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.8641,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 48.1143,
+          "impact": 7.9112,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1778,
+          "impact": 2.6399,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:43.232208+00:00"
+    },
+    {
+      "event_time": "2015-12-14T09:00:00+00:00",
+      "failure_risk": 0.9538,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.9538,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.1112,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 48.4638,
+          "impact": 8.2925,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1779,
+          "impact": 2.6914,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:44.271396+00:00"
+    },
+    {
+      "event_time": "2015-12-14T10:00:00+00:00",
+      "failure_risk": 0.9643,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.9643,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.3205,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 48.6619,
+          "impact": 8.5272,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1780,
+          "impact": 2.7837,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:45.323888+00:00"
+    },
+    {
+      "event_time": "2015-12-14T11:00:00+00:00",
+      "failure_risk": 0.975,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.975,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.3045,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 48.7202,
+          "impact": 8.4478,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1781,
+          "impact": 2.791,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:46.324222+00:00"
+    },
+    {
+      "event_time": "2015-12-14T12:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.3387,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.0789,
+          "impact": 8.705,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1782,
+          "impact": 3.2721,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:47.348401+00:00"
+    },
+    {
+      "event_time": "2015-12-14T13:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.1534,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.4211,
+          "impact": 8.8662,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1783,
+          "impact": 2.9987,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:48.402553+00:00"
+    },
+    {
+      "event_time": "2015-12-14T14:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.1013,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.6844,
+          "impact": 8.9098,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1784,
+          "impact": 3.0428,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:49.409154+00:00"
+    },
+    {
+      "event_time": "2015-12-14T15:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.0581,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 50.0358,
+          "impact": 8.862,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1785,
+          "impact": 3.0994,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:50.433363+00:00"
+    },
+    {
+      "event_time": "2015-12-14T16:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 11.1838,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.9552,
+          "impact": 8.8398,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1786,
+          "impact": 3.097,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:51.463801+00:00"
+    },
+    {
+      "event_time": "2015-12-14T17:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.9018,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.746,
+          "impact": 8.8826,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1787,
+          "impact": 3.0978,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:52.489075+00:00"
+    },
+    {
+      "event_time": "2015-12-14T18:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.8292,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.4551,
+          "impact": 8.8273,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1788,
+          "impact": 3.2779,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:53.507419+00:00"
+    },
+    {
+      "event_time": "2015-12-14T19:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.8079,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.5462,
+          "impact": 8.9281,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1789,
+          "impact": 3.2866,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:54.499352+00:00"
+    },
+    {
+      "event_time": "2015-12-14T20:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.5507,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.6364,
+          "impact": 8.9137,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1790,
+          "impact": 3.1053,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:55.534415+00:00"
+    },
+    {
+      "event_time": "2015-12-14T21:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.4415,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 48.9858,
+          "impact": 8.4956,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1791,
+          "impact": 3.1904,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:56.575386+00:00"
+    },
+    {
+      "event_time": "2015-12-14T22:00:00+00:00",
+      "failure_risk": 0.9853,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.9853,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.6317,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.3915,
+          "impact": 8.6806,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1792,
+          "impact": 3.2134,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:57.599573+00:00"
+    },
+    {
+      "event_time": "2015-12-14T23:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.7377,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 48.9656,
+          "impact": 8.4241,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1793,
+          "impact": 3.0893,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:58.623251+00:00"
+    },
+    {
+      "event_time": "2015-12-15T00:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.5357,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.0721,
+          "impact": 8.5154,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1794,
+          "impact": 3.0074,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:57:59.638329+00:00"
+    },
+    {
+      "event_time": "2015-12-15T01:00:00+00:00",
+      "failure_risk": 0.9853,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.9853,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.4823,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.1965,
+          "impact": 8.5077,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1795,
+          "impact": 2.9297,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:58:00.628843+00:00"
+    },
+    {
+      "event_time": "2015-12-15T02:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.6818,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.1132,
+          "impact": 8.6212,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1796,
+          "impact": 2.9112,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:58:01.665017+00:00"
+    },
+    {
+      "event_time": "2015-12-15T03:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 10.1483,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.3114,
+          "impact": 8.707,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1797,
+          "impact": 2.9456,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:58:02.704735+00:00"
+    },
+    {
+      "event_time": "2015-12-15T04:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 9.2597,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.9801,
+          "impact": 8.7787,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1798,
+          "impact": 3.0462,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:58:03.748298+00:00"
+    },
+    {
+      "event_time": "2015-12-15T05:00:00+00:00",
+      "failure_risk": 1.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 1.0,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 1,
+          "impact": 9.4246,
+          "feature": "error5_count_24h"
+        },
+        {
+          "value": 49.4334,
+          "impact": 8.6826,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1799,
+          "impact": 3.0213,
+          "feature": "hours_since_comp4"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:58:04.769249+00:00"
+    },
+    {
+      "event_time": "2015-12-15T06:00:00+00:00",
+      "failure_risk": 0.6471,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.6471,
+      "severity": "CRITICAL",
+      "top_drivers": [
+        {
+          "value": 49.3037,
+          "impact": 8.1527,
+          "feature": "vibration_mean_24h"
+        },
+        {
+          "value": 1800,
+          "impact": 3.682,
+          "feature": "hours_since_comp4"
+        },
+        {
+          "value": 42.3607,
+          "impact": 3.6416,
+          "feature": "vibration_mean_168h"
+        }
+      ],
+      "ingested_at": "2026-11-04T01:58:05.780196+00:00"
+    },
+    {
+      "event_time": "2015-12-15T07:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:58:06.850690+00:00"
+    },
+    {
+      "event_time": "2015-12-15T08:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:58:07.857201+00:00"
+    },
+    {
+      "event_time": "2015-12-15T09:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:58:08.877856+00:00"
+    },
+    {
+      "event_time": "2015-12-15T10:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:58:09.877193+00:00"
+    },
+    {
+      "event_time": "2015-12-15T11:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:58:10.906050+00:00"
+    },
+    {
+      "event_time": "2015-12-15T12:00:00+00:00",
+      "failure_risk": 0.0,
+      "risk_comp1": 0.0,
+      "risk_comp2": 0.0,
+      "risk_comp3": 0.0,
+      "risk_comp4": 0.0,
+      "severity": "NONE",
+      "top_drivers": [],
+      "ingested_at": "2026-11-04T01:58:11.986874+00:00"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "4daba00c-f09c-47c7-9379-b5825b45e576",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T08:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 1.0,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.750 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-02T09:17:00.054088+00:00",
+      "updated_at": "2026-11-02T09:17:25.985697+00:00"
+    },
+    {
+      "alert_id": "f9053ae0-bc56-4096-8b02-0d48dc7331a5",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T08:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 1.0,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.750 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-02T18:12:58.082073+00:00",
+      "updated_at": "2026-11-02T18:13:23.844295+00:00"
+    },
+    {
+      "alert_id": "4ecfb29a-627a-4743-b4f0-3268d13e2490",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T10:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 0.9852988335900903,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.985 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-02T20:46:58.268342+00:00",
+      "updated_at": "2026-11-02T20:47:22.128635+00:00"
+    },
+    {
+      "alert_id": "ab946252-795f-4857-af28-e371212be63b",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T08:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 1.0,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.750 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-02T23:13:03.333768+00:00",
+      "updated_at": "2026-11-02T23:13:29.012339+00:00"
+    },
+    {
+      "alert_id": "696fa184-36ce-47f4-b821-691a87360525",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T08:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 1.0,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.750 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-03T01:02:52.129788+00:00",
+      "updated_at": "2026-11-03T01:03:18.149974+00:00"
+    },
+    {
+      "alert_id": "f89afb30-e4a9-42de-af67-e6b178354d6b",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T08:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 1.0,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.750 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-03T03:03:09.634210+00:00",
+      "updated_at": "2026-11-03T03:03:35.431172+00:00"
+    },
+    {
+      "alert_id": "d562a810-47df-4356-a6e7-a6fb4c09801b",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T08:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 1.0,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.750 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-03T03:36:53.072362+00:00",
+      "updated_at": "2026-11-03T03:37:18.838350+00:00"
+    },
+    {
+      "alert_id": "18ab31a4-d6b4-498c-9783-26da34e719e8",
+      "machine_id": 37,
+      "component": "comp4",
+      "severity": "CRITICAL",
+      "status": "closed",
+      "opened_at": "2015-12-14T08:00:00+00:00",
+      "closed_at": "2015-12-15T09:00:00+00:00",
+      "peak_risk": 1.0,
+      "model_version": "20261102-005351-v2",
+      "reason": "comp4 risk 0.750 >= critical 0.090",
+      "last_event": "2015-12-15T09:00:00+00:00",
+      "created_at": "2026-11-04T01:57:43.221754+00:00",
+      "updated_at": "2026-11-04T01:58:08.867265+00:00"
+    }
+  ],
+  "failures": [
+    {
+      "event_time": "2015-12-15T06:00:00+00:00",
+      "machine_id": 37,
+      "failure": "comp4"
+    }
+  ]
+}
