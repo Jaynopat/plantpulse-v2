@@ -7,6 +7,9 @@
 - `docs/architecture.mmd`: Mermaid diagram with trust zones (simulated plant/OT, broker, IT, people).
   Not rendered here (renderer download blocked) - preview at mermaid.live.
 - `docs/report/examiner_questions.md`: 10 hard defence questions with answers + number quick-reference.
+- `docs/architecture.mmd`: switched to a vertical (top-to-bottom) layout for readability.
+- `docs/demo/DEMO_SCRIPT.md`: timed 10-minute live-demo recording script (setup, click path, narration,
+  expected alert times from the replay CSV + failures table, live attack + model-tamper demo, recovery plan).
 
 ## Solution overview deck (2026-11-03)
 - `docs/presentation/build_overview.py` builds a SEPARATE `PlantPulse_v2_overview.pptx` (16 slides: title + 15
