@@ -5,10 +5,11 @@
 %% NOTE: in this prototype the edge gateway and the ingest flow run inside ONE Node-RED process on one PC;
 %% the OT / IT boundary is therefore logical (separate MQTT identities, keys and roles), not physical.
 
-flowchart LR
+%% Vertical layout (top to bottom): plant -> broker -> IT -> people, so it stays readable on a portrait page.
+flowchart TB
     %% ---------------- PLANT / OT side ----------------
     subgraph OT["PLANT / OT side - simulated (untrusted network edge)"]
-        direction TB
+        direction LR
         CSV[("telemetry_replay.csv<br/>Azure PdM test period,<br/>5 machines")]
         EDGE["Node-RED flow A: Edge gateway<br/>read CSV, rate 5 msg/s<br/>build body + seq + sent_at<br/>HMAC-SHA256 sign (device key)"]
         CSV --> EDGE
