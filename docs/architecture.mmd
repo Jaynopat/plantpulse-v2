@@ -1,0 +1,68 @@
+%% PlantPulse v2 - system architecture with trust boundaries (report figure).
+%% Sources: docker-compose.yml, docker-compose.secure.yml, scripts/build_nodered_flow.py, api/app.py,
+%% db/init/002_roles.sh, CLAUDE.md sections 2 and 7. Render: paste into https://mermaid.live or a
+%% Markdown viewer with Mermaid support (VS Code "Markdown Preview Mermaid Support", GitHub).
+%% NOTE: in this prototype the edge gateway and the ingest flow run inside ONE Node-RED process on one PC;
+%% the OT / IT boundary is therefore logical (separate MQTT identities, keys and roles), not physical.
+
+flowchart LR
+    %% ---------------- PLANT / OT side ----------------
+    subgraph OT["PLANT / OT side - simulated (untrusted network edge)"]
+        direction TB
+        CSV[("telemetry_replay.csv<br/>Azure PdM test period,<br/>5 machines")]
+        EDGE["Node-RED flow A: Edge gateway<br/>read CSV, rate 5 msg/s<br/>build body + seq + sent_at<br/>HMAC-SHA256 sign (device key)"]
+        CSV --> EDGE
+    end
+
+    %% ---------------- BROKER zone ----------------
+    subgraph BRK["BROKER zone (Docker pp2-hivemq, 127.0.0.1 only)"]
+        direction TB
+        MQ["HiveMQ CE 2024.9<br/>TLS-only listener 8883<br/>private CA, EC P-256 cert<br/>File RBAC extension"]
+    end
+
+    %% ---------------- IT side ----------------
+    subgraph IT["IT side - trusted zone (127.0.0.1 only)"]
+        direction TB
+        ING["Node-RED flow B: Ingest<br/>verify signature, topic, schema<br/>freshness, replay and seq-jump guard"]
+        API["FastAPI decision service<br/>data-quality gate, shared features<br/>4 calibrated LightGBM models<br/>vibration rule, severity, alert lifecycle"]
+        MODELS[("models/ bundle<br/>SHA-256 manifest +<br/>HMAC signature, registry.json")]
+        DB[("TimescaleDB 2.17 / PG16<br/>telemetry, predictions, alerts,<br/>rejected_messages, audit_log,<br/>drift_metrics")]
+        GRAF["Grafana 11.3<br/>provisioned dashboard"]
+        PROM["Prometheus 2.54<br/>scrapes /metrics"]
+        DASH["Node-RED Dashboard 2.0<br/>(v1 widgets, read-only feeds)"]
+        FB["Prediction fallback<br/>rules only, store UNSCORED"]
+    end
+
+    %% ---------------- People ----------------
+    subgraph PEOPLE["People"]
+        TECH(["Technician<br/>e-mail + browser"])
+    end
+
+    %% ---------------- flows ----------------
+    EDGE -->|"MQTTS PUBLISH<br/>user edge-gw (publish only)<br/>plantpulse/site1/assembly/line1/Mxxx/telemetry"| MQ
+    MQ -->|"MQTTS SUBSCRIBE<br/>user ingest (subscribe only)"| ING
+    ING -->|"rejected: reason code<br/>(role pp_ingest)"| DB
+    ING -->|"accepted: POST /score<br/>X-API-Key, rate-limited"| API
+    MODELS -->|"verified at startup<br/>abort if tampered"| API
+    API <-->|"role pp_api: reference data,<br/>warm start, alerts, audit"| DB
+    API -->|"explainable JSON<br/>risk, severity, drivers, alert"| ING
+    ING -->|"store telemetry + prediction<br/>(role pp_ingest, INSERT only)"| DB
+    ING -.->|"API down"| FB
+    FB -.->|"store raw UNSCORED"| DB
+    ING -->|"SMTP e-mail on open / escalate"| TECH
+    TECH -->|"confirm / dismiss<br/>HMAC token, GET page then POST"| API
+    DB -->|"role pp_readonly"| GRAF
+    DB -->|"role pp_readonly"| DASH
+    PROM -->|"Bearer token"| API
+    PROM --> GRAF
+
+    %% ---------------- styling ----------------
+    classDef ot fill:#FDF1EC,stroke:#EB6834,color:#12263F;
+    classDef brk fill:#F3F3F1,stroke:#A8A7A1,color:#12263F;
+    classDef it fill:#EAF2FB,stroke:#2A78D6,color:#12263F;
+    class CSV,EDGE ot;
+    class MQ brk;
+    class ING,API,MODELS,DB,GRAF,PROM,DASH,FB it;
+    style OT stroke:#EB6834,stroke-width:3px,stroke-dasharray:6 4
+    style BRK stroke:#A8A7A1,stroke-width:3px,stroke-dasharray:6 4
+    style IT stroke:#2A78D6,stroke-width:3px,stroke-dasharray:6 4

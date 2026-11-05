@@ -1,5 +1,13 @@
 # PlantPulse v2 - Changelog
 
+## Report material (2026-11-04)
+- `docs/report/02_system_architecture.md`: draft "System architecture v2" section (~850 words) + component
+  table; facts checked against compose files, flow builder, API, service, requirements, results docs;
+  uncertain items marked [CHECK].
+- `docs/architecture.mmd`: Mermaid diagram with trust zones (simulated plant/OT, broker, IT, people).
+  Not rendered here (renderer download blocked) - preview at mermaid.live.
+- `docs/report/examiner_questions.md`: 10 hard defence questions with answers + number quick-reference.
+
 ## Solution overview deck (2026-11-03)
 - `docs/presentation/build_overview.py` builds a SEPARATE `PlantPulse_v2_overview.pptx` (16 slides: title + 15
   content slides of no more than 1 minute each, notes on every slide): at a glance, architecture with tool names,
