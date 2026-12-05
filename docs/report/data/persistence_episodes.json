@@ -1,0 +1,73 @@
+{
+  "script": "docs/report/figure_scripts/persistence_episodes.py",
+  "production_model_version": "20261102-005351-v2",
+  "persistence_n": 3,
+  "close_n": 3,
+  "hysteresis_ratio": 0.7,
+  "machine_months": 201.36892539356606,
+  "components": {
+    "comp1": {
+      "raw_episodes": 2,
+      "persist_episodes": 2,
+      "hyst_false_alerts": 1,
+      "hyst_alerts": 31,
+      "failures": 30,
+      "persist_detected": 30,
+      "persist_median_lead_h": 22.0,
+      "warning": 0.085,
+      "raw_episodes_per_machine_month": 0.009932019034670291,
+      "persist_episodes_per_machine_month": 0.009932019034670291,
+      "hyst_false_alerts_per_machine_month": 0.004966009517335146
+    },
+    "comp2": {
+      "raw_episodes": 15,
+      "persist_episodes": 6,
+      "hyst_false_alerts": 4,
+      "hyst_alerts": 49,
+      "failures": 45,
+      "persist_detected": 45,
+      "persist_median_lead_h": 22.0,
+      "warning": 0.055,
+      "raw_episodes_per_machine_month": 0.07449014276002719,
+      "persist_episodes_per_machine_month": 0.029796057104010877,
+      "hyst_false_alerts_per_machine_month": 0.019864038069340582
+    },
+    "comp3": {
+      "raw_episodes": 2,
+      "persist_episodes": 1,
+      "hyst_false_alerts": 1,
+      "hyst_alerts": 21,
+      "failures": 20,
+      "persist_detected": 20,
+      "persist_median_lead_h": 22.0,
+      "warning": 0.06,
+      "raw_episodes_per_machine_month": 0.009932019034670291,
+      "persist_episodes_per_machine_month": 0.004966009517335146,
+      "hyst_false_alerts_per_machine_month": 0.004966009517335146
+    },
+    "comp4": {
+      "raw_episodes": 16,
+      "persist_episodes": 9,
+      "hyst_false_alerts": 6,
+      "hyst_alerts": 32,
+      "failures": 26,
+      "persist_detected": 26,
+      "persist_median_lead_h": 22.0,
+      "warning": 0.09,
+      "raw_episodes_per_machine_month": 0.07945615227736233,
+      "persist_episodes_per_machine_month": 0.04469408565601631,
+      "hyst_false_alerts_per_machine_month": 0.029796057104010877
+    }
+  },
+  "total": {
+    "failures": 121,
+    "persist_detected": 121,
+    "raw_episodes": 35,
+    "persist_episodes": 18,
+    "hyst_alerts": 133,
+    "hyst_false_alerts": 12,
+    "raw_episodes_per_machine_month": 0.1738103331067301,
+    "persist_episodes_per_machine_month": 0.08938817131203262,
+    "hyst_false_alerts_per_machine_month": 0.059592114208021754
+  }
+}

@@ -1,5 +1,40 @@
 # PlantPulse v2 - Changelog
 
+## Examiner revisions (2026-12-03)
+
+- Signature PDFs (2026-12-05): docs/revision_dec/add_signature_fields.py writes PlantPulse_Approval_Record_for_signature.pdf (signature + date fields for supervisor, second reader, examiner, department chair, graduate office) and PlantPulse_Project_for_signature.pdf (supervisor signature + date in Appendix D, last page). Page text otherwise unchanged; source PDFs untouched.
+- Examiner-style review (2026-12-04): three independent read-only reviews (examiner items, slides vs report, report
+  internal consistency). Verified findings fixed in all three documents:
+  - Report: error-code timing (mapped error is in 23 of 24 positive rows + the hour before; M037 first flag at f-24);
+    abstract/contributions no longer overclaim (5 broker attacks run; vibration-only attack evaded neither model;
+    crash recovered by restart, not fixed); poisoning qualification added to 8.3, 8.7, 9.1; A2 wording (62 in
+    sequence + Phase 4 re-run = 64/64); D.3/C2 independence reworded; Section 7.5 tests sentence; Appendix A
+    out-of-scope split + early-life caveat; 1.7 appendix list; 4.1 counts (6/3/4); v1 inflation hedged; Table 8.3
+    principles 1, 5, 7; Table 5.6 rule TN 574,470; Table 3.6 LightGBM 4.5.0/4.6.0; R2b result; maintenance count;
+    risk bands T1-T5; Frénay, Rolls-Royce; smaller wording fixes. Still 124 pages.
+  - Slides: 53 fixes (research questions -> project objectives, slide 4 reference, slide 26 evasion and outages,
+    slide 15 studies match 2.3, slide 11 assets = Table 2.1 + notes, slide 16 split wording, sources, notes).
+  - Response (Jane's Word file, edited in place): A1 grammar, A3, B1, B3, B4, C1, C2(a), D2 page numbers.
+  - Scripted check: no leftovers, all new text present; 0.5192 duplicate verified as two different source values.
+
+- Wording: 'thesis' -> 'project report' (applied project) in slides, speaker notes, report Appendix D and the response. Response doc: section signs, arrows, en/em dashes, multiplication signs and curly quotes replaced with keyboard characters (edited in Jane's open Word file). Report still 124 pages, so the response page numbers are unchanged.
+
+- Submit-ready cleanup: repository file paths removed from the thesis (§1.7, §5.6, Table 5.7 note, Appendix A note, D.4) and the slide source notes (slides 16, 18, 19, 23-27), which now cite thesis tables and sections. Response doc edited directly in Word (Jane's master copy): paths removed from A4/B2/B3, last 'Other corrections' item dropped, page numbers re-checked against the 124-page PDF. Scan: no repository paths, CLAUDE.md or old title left in the 4 revised PDFs.
+
+- Title consistency (D1): response letter header now uses the full new title; added docs/revision_dec/apply_approval_title.py, which writes PlantPulse_Approval_Record_revised.docx/.pdf with the new title (original untouched); study guide, build_defence.py and REPORT_UPDATE_PROMPT.md updated. Check: all 4 revised PDFs contain the new title and 0 instances of "Failure Prevention".
+- Written defence: examiner items A1-A5, B1-B4, C1-C2, D1-D2 answered in
+  `docs/revision_dec/PlantPulse_Response_to_Examiner.docx/.pdf`.
+- Thesis: `docs/revision_dec/PlantPulse_Project_revised.docx/.pdf` (125 pages), built from the submitted 30 Nov
+  copy by `apply_thesis_edits.py` (originals kept as `*_submitted.*`). Slides: `PlantPulse_Presentation_revised.pptx/.pdf`
+  via `apply_slide_edits.py`.
+- New evidence: `persistence_episodes.py/.json` (false alarms after the 3-reading rule: 35 -> 18 episodes,
+  0.089/machine-month; 121/121 detected; median lead 22 h; with hysteresis close 12), `early_life_failures.py/.json`
+  (13/761 failures within 30 days of the same part's replacement, none in test), model reports copied to
+  `docs/report/data/model_reports/` (models/ is git-ignored).
+- Press releases re-checked (BMW 27 Nov 2023; Siemens 4 Sep 2025); Klutke et al. (2003) verified on Crossref.
+- Still for Jane: supervisor signature in Appendix D; push the repository and give examiners access; confirm
+  the title change with Professor Badreldin.
+
 ## Master's thesis draft (2026-11-04/05)
 - `docs/report/`: full thesis draft from Markdown chapters (`chapters/00`-`17`), built to Word by
   `scripts/build_report.ps1` (pandoc 3.5 via pypandoc-binary, APA 7 CSL, `reference.docx` styles, post-processing

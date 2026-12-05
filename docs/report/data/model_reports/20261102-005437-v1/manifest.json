@@ -1,0 +1,17 @@
+{
+  "version": "20261102-005437-v1",
+  "kid": "hmac-sha256-v1",
+  "algorithm": "sha256",
+  "signed_at": "2026-11-02T05:55:04+00:00",
+  "files": {
+    "calibration.json": "e0aabbb3d9d582fe5c9231a4ec52fe7c4db5f7178de87c81496086af167e4093",
+    "comp1.txt": "7ff91b35c26f30ffe4dc47c16b3cc465894950c4dadf43429e2b6935e37177d6",
+    "comp2.txt": "3ef0901c4d7fdbf9a2c1033360807f9a80b53ccee99e74cb588c7b06985abb25",
+    "comp3.txt": "c19682190cd01a773804cbe9fccf37891d4f723e067db1e7e4b1f2f992d327fc",
+    "comp4.txt": "43017230fb0a5a23940e54bdb1425d8965772e2a20dd801ece7f32b3841ff096",
+    "evaluation.png": "56ee6b6ddf8de8e2e7c856a32f743be200e33e166efa70db92660aaa2b0b245d",
+    "metadata.json": "669d12ffa1eff881d339f56184edeb211922ac435bbdb70fd0c02f5742c6d7e9",
+    "report.md": "5b4edc3e7652d956c44a70063d9dad035a4fac0be223ba0971ebfd1c1f36eb24"
+  },
+  "signature": "91d94e365491ccc1ab083fb44fff02ff179ef4812291c4a635f3808a78a61876"
+}

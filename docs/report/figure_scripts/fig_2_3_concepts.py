@@ -22,13 +22,16 @@ from _diagram import LIGHT, arrow, box, canvas
 from _style import BLUE, GREY, INK, MUTED, NAVY, ORANGE, save
 
 
-def maintenance_strategies() -> None:
+def maintenance_strategies(predictive_label: str = "PlantPulse v2",
+                           name: str = "fig_2_1_maintenance_strategies.png") -> None:
+    """predictive_label / name let the defence deck draw a copy without the version label (an absolute
+    name saves outside the figures folder); the defaults reproduce the thesis figure unchanged."""
     fig, ax = canvas(6.5, 2.35)
     steps = [("Reactive", "run to failure", "Repair after the\nmachine breaks.", GREY, LIGHT["grey"]),
              ("Preventive", "time-based", "Replace parts on a fixed\ncalendar or usage\nschedule.", NAVY, LIGHT["navy"]),
              ("Condition-based", "monitoring", "Act when a measured\ncondition crosses\na limit.", ORANGE,
               LIGHT["orange"]),
-             ("Predictive", "PlantPulse v2", "Forecast the failure\nfrom data and act\nbefore it happens.",
+             ("Predictive", predictive_label, "Forecast the failure\nfrom data and act\nbefore it happens.",
               BLUE, LIGHT["blue"])]
     w, g, x0, y0, h = 1.43, 0.22, 0.05, 0.62, 1.55
     for i, (t, sub, desc, ec, fc) in enumerate(steps):
@@ -42,7 +45,7 @@ def maintenance_strategies() -> None:
     arrow(ax, (x0 + 0.1, 0.3), (x0 + 4 * w + 3 * g - 0.1, 0.3), color=MUTED, lw=1.0)
     ax.text(3.25, 0.17, "more sensor data and analytics needed;  less unplanned downtime and fewer wasted parts",
             ha="center", va="top", fontsize=7.8, color=MUTED)
-    save(fig, "fig_2_1_maintenance_strategies.png")
+    save(fig, name)
 
 
 def purdue() -> None:

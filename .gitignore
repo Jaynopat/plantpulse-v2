@@ -43,3 +43,32 @@ docs/report/build/_pandoc_raw.docx
 docs/report/build/_pandoc_default_reference.docx
 # Thesis evidence files (generated numbers the report cites) must be committed
 !docs/report/data/
+
+# --- Drafts and working files kept on this PC only (not part of the submitted project) ---
+# Early report drafts and their build pipeline; the final documents are in docs/revision_dec
+docs/report/build/
+docs/report/chapters/
+docs/report/tools/
+docs/report/styles/
+docs/report/inputs/
+docs/report/reference.docx
+docs/report/00_plan.md
+docs/report/02_system_architecture.md
+docs/report/WRITING_RULES.md
+docs/report/citations_todo.md
+docs/report/examiner_questions.md
+docs/report/review_round*.md
+docs/report/README_BUNDLE.md
+docs/report/REPORT_UPDATE_PROMPT.md
+scripts/build_report.ps1
+report_bundle.zip
+# Presentation drafts, rehearsal notes and deck build scripts; the final slides are in docs/revision_dec
+docs/presentation/
+# Revision working files: submitted originals, edit scripts and unsigned signature copies
+docs/revision_dec/*_submitted.*
+docs/revision_dec/*_for_signature.pdf
+docs/revision_dec/*.py
+# Stray copy (the real file is experiments/results/attack_spoof_secured.csv)
+/attack_spoof_secured.csv
+# Approval Record: admin form, the signed copy goes to the university directly
+docs/revision_dec/PlantPulse_Approval_Record_*

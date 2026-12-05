@@ -13,6 +13,45 @@ Rows marked *derived* are simple arithmetic on those numbers (shown how).
 All three runs use the same v2 pipeline: time-based split (train Jan-Aug, validation Sep-Oct,
 test Nov-Dec 2015, 24 h embargo), isotonic calibration, cost-based thresholds. Only the
 features / constraints differ. Test period = 201.4 machine-months, 121 component failures.
+Meaning:
+
+Here are short answers. The script is ml/train_v2.py.
+
+Feature
+A feature is one number that describes a machine at a given hour. The model learns from features, not from raw readings. Examples:
+
+vibration_mean_24h: the average vibration over the last 24 hours.
+vibration_std_24h: how much the vibration swung over those 24 hours.
+error1_count_24h: how many error-1 codes in the last day.
+hours_since_comp2: the hours since part 2 was last replaced.
+The machine's age and model.
+Each hour of each machine becomes one row of features.
+
+Training (Jan–Aug): what the model looks at and what it is told
+
+For every hour, the script builds the feature row. It then attaches the answer, called the label: "did part 1, 2, 3 or 4 fail in the next 24 hours? yes or no".
+Healthy hours vastly outnumber failure hours, so it keeps only 20% of the healthy rows. It also gives the rare failure rows extra weight (up to 50×).
+It trains one LightGBM model per part. LightGBM builds hundreds of small decision trees, one after another. Each new tree corrects the mistakes of the trees before it, for example "if vibration_mean_24h > X and error3_count > 0, push the risk up".
+Monotonic constraints force one direction: more vibration, more errors or an older part can never lower the risk.
+In short, the script is telling the model: learn which feature patterns come before a failure of each part.
+
+Validation (Sep–Oct): what is checked and how
+The model is not trained on these two months. The script runs the trained models on them, where the true answers are known, and uses the results to set two things:
+
+Calibration: it checks whether the model's scores are honest probabilities.
+Thresholds: it decides how high the risk must be before an alert fires.
+It then reports the final results only on Nov–Dec, which nothing was tuned on. The 24-hour embargo between the periods stops a label from looking into the next period.
+
+Isotonic calibration
+A raw score of 0.8 from the model doesn't necessarily mean an 80% chance of failure. On the validation data, the script compares the raw scores with what actually happened. It then fits a curve that only ever goes up, which is what "isotonic" means. The curve converts each raw score into a true probability. For example, if a raw 0.8 failed 60% of the time, it becomes 0.6. The curve is saved in calibration.json.
+
+Cost-based threshold
+A missed failure is costed at 10 and a false alarm at 1. For each part, the script tries thresholds from 0.01 to 0.99 on the validation data. It picks the one with the lowest total cost:
+
+10 × misses + 1 × false alarms
+
+That gives the warning level. The critical level is the lowest threshold above warning where at least 80% of the alerts were correct.
+
 
 ## Summary
 

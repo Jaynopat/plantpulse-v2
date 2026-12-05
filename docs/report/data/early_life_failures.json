@@ -1,0 +1,11 @@
+{
+  "script": "docs/report/figure_scripts/early_life_failures.py",
+  "failures_all": 761,
+  "with_previous_replacement": 761,
+  "min_hours_all": 21.0,
+  "within_7_days_all": 8,
+  "within_30_days_all": 13,
+  "failures_test": 121,
+  "min_hours_test": 720.0,
+  "within_30_days_test": 0
+}

@@ -1,0 +1,17 @@
+{
+  "version": "20261102-005351-v2",
+  "kid": "hmac-sha256-v1",
+  "algorithm": "sha256",
+  "signed_at": "2026-11-02T05:54:27+00:00",
+  "files": {
+    "calibration.json": "09f792ae696b833cc584580681ccd914e3be03306d50eeccc1826de6836beeeb",
+    "comp1.txt": "62129fa6c295d3e88d23b399df43d906e0f52702d34cf5d63d7347dd154ee187",
+    "comp2.txt": "89f50a67ea775e195379e158830d9f8da247f13d50e9fa465f9be7e9d9202a04",
+    "comp3.txt": "500c0a273333cb0686113e7565578e44f200aab92204fae6316c20ae904f57c2",
+    "comp4.txt": "c43e9cb0099c8e96bbdd2e52856950420399be1910430e32d990243b2fded025",
+    "evaluation.png": "2a5143c714589ef1f35baca1237851e8b66507a67388462863a10b5e5cb1b18d",
+    "metadata.json": "e9240846c04187476046e57dcdba9f1d5c6c7c7d0645fa2b349c790eca344dd4",
+    "report.md": "3fdfbde249fc96107c6509feef50129b7384809191bb3ec63a4115e9ef4321a3"
+  },
+  "signature": "b9678765510917d7ff08f8a1bc32924ca60de9bf153dea70849d4c3d75039b37"
+}

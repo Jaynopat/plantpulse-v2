@@ -1,0 +1,35 @@
+{
+  "production": "20261102-005351-v2",
+  "history": [
+    {
+      "version": "20261102-005351-v2",
+      "feature_set": "v2",
+      "monotone": true,
+      "mean_pr_auc": 0.9896312646805097,
+      "registered_at": "2026-11-02T05:54:27+00:00"
+    },
+    {
+      "version": "20261102-005437-v1",
+      "feature_set": "v1",
+      "monotone": true,
+      "mean_pr_auc": 0.24913181988489785,
+      "registered_at": "2026-11-02T05:55:04+00:00"
+    },
+    {
+      "version": "20261102-005515-v2-nomono",
+      "feature_set": "v2",
+      "monotone": false,
+      "mean_pr_auc": 0.9910598313635062,
+      "registered_at": "2026-11-02T05:55:48+00:00"
+    }
+  ],
+  "promotions": [
+    {
+      "version": "20261102-005351-v2",
+      "previous": null,
+      "at": "2026-11-02T05:54:27+00:00",
+      "forced": false,
+      "reason": "first default model (auto)"
+    }
+  ]
+}
